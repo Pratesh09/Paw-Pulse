@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PawPulse — Pet Health & Wellness Tracker</title>
+  <title>PawPulse — Pet Health &amp; Wellness Tracker</title>
 
   <!-- Google Fonts: Inter & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -144,7 +144,7 @@
       <div class="flex items-center gap-2 overflow-x-auto py-1 max-w-[65vw] sm:max-w-none">
         <span id="storage-status-badge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-sage-100 text-sage-700 border border-sage-200 shrink-0">
           <span class="w-2 h-2 rounded-full bg-sage-500"></span>
-          <span>Local Bucket Ready</span>
+          <span>Offline / Local</span>
         </span>
 
         <button
@@ -201,8 +201,8 @@
         <span class="px-3 py-1.5 rounded-2xl bg-cream border border-sage-200/80" title="Rabbit">🐇</span>
         <span class="px-3 py-1.5 rounded-2xl bg-cream border border-sage-200/80" title="Small Mammal">🐹</span>
         <span class="px-3 py-1.5 rounded-2xl bg-cream border border-sage-200/80" title="Reptile">🐢</span>
-        <span class="px-3 py-1.5 rounded-2xl bg-cream border border-sage-200/80" title="Fish & Aquatics">🐠</span>
-        <span class="px-3 py-1.5 rounded-2xl bg-cream border border-sage-200/80" title="Ferret & Exotics">🦦</span>
+        <span class="px-3 py-1.5 rounded-2xl bg-cream border border-sage-200/80" title="Fish &amp; Aquatics">🐠</span>
+        <span class="px-3 py-1.5 rounded-2xl bg-cream border border-sage-200/80" title="Ferret &amp; Exotics">🦦</span>
       </div>
 
       <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -240,7 +240,7 @@
         </button>
         <button type="button" data-tab="health-vault" onclick="switchTab('health-vault')" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-semibold transition whitespace-nowrap">
           <span>🩺</span>
-          <span>Health & Vaccine Vault</span>
+          <span>Health &amp; Vaccine Vault</span>
         </button>
         <button type="button" data-tab="trends" onclick="switchTab('trends')" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-semibold transition whitespace-nowrap">
           <span>📈</span>
@@ -302,7 +302,7 @@
             <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sage-200/90 shadow-soft space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 class="font-display font-bold text-lg sm:text-xl text-ink">💉 Health & Vaccine Vault</h2>
+                  <h2 class="font-display font-bold text-lg sm:text-xl text-ink">💉 Health &amp; Vaccine Vault</h2>
                   <p id="vaccine-summary-counts" class="text-xs text-ink-muted mt-0.5"></p>
                 </div>
                 <button
@@ -355,7 +355,7 @@
                     />
                   </div>
                   <div>
-                    <label for="vac-given-date" class="block text-xs font-semibold text-ink-muted mb-1">Administered Date *</label>
+                    <label for="vac-given-date" class="block text-xs font-semibold text-ink-muted mb-1">Date Administered *</label>
                     <input
                       id="vac-given-date"
                       type="date"
@@ -364,7 +364,7 @@
                     />
                   </div>
                   <div>
-                    <label for="vac-due-date" class="block text-xs font-semibold text-ink-muted mb-1">Next Due Date *</label>
+                    <label for="vac-due-date" class="block text-xs font-semibold text-ink-muted mb-1">Booster Due Date *</label>
                     <input
                       id="vac-due-date"
                       type="date"
@@ -376,7 +376,7 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label for="vac-lot" class="block text-xs font-semibold text-ink-muted mb-1">Lot / Batch Number</label>
+                    <label for="vac-lot" class="block text-xs font-semibold text-ink-muted mb-1">Batch / Lot Number</label>
                     <input
                       id="vac-lot"
                       type="text"
@@ -424,7 +424,7 @@
             <!-- Prescriptions -->
             <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sage-200/90 shadow-soft space-y-3.5">
               <div class="flex items-center justify-between">
-                <h3 class="font-display font-bold text-base text-ink">💊 Prescriptions & Medications</h3>
+                <h3 class="font-display font-bold text-base text-ink">💊 Prescriptions &amp; Medications</h3>
                 <button type="button" onclick="toggleVaultSectionForm('rx-inline-form')" class="text-xs font-semibold text-sage-700 hover:text-sage-800 underline underline-offset-2">
                   + Add Prescription
                 </button>
@@ -459,7 +459,7 @@
             <!-- Allergies -->
             <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sage-200/90 shadow-soft space-y-3.5">
               <div class="flex items-center justify-between">
-                <h3 class="font-display font-bold text-base text-ink">⚠️ Allergies & Sensitivities</h3>
+                <h3 class="font-display font-bold text-base text-ink">⚠️ Allergies &amp; Sensitivities</h3>
                 <button type="button" onclick="toggleVaultSectionForm('allergy-inline-form')" class="text-xs font-semibold text-sage-700 hover:text-sage-800 underline underline-offset-2">
                   + Add Allergy
                 </button>
@@ -581,10 +581,13 @@
       <section id="panel-vet-report" class="tab-panel hidden space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-3xl p-4 sm:p-5 border border-sage-200/90 shadow-soft no-print">
           <div>
-            <h2 class="font-display font-bold text-lg text-ink">📋 Printable & Copyable Vet Summary</h2>
+            <h2 class="font-display font-bold text-lg text-ink">📋 Printable &amp; Copyable Vet Summary</h2>
             <p class="text-xs text-ink-muted">Includes profile, allergies, prescriptions, vaccines, recent logs, and weight history.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openVetExportModal()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sage-100 hover:bg-sage-200/80 text-sage-700 border border-sage-200 transition active:scale-95">
+              📤 Export Modal
+            </button>
             <button type="button" onclick="copyVetSummaryText()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream hover:bg-cream-subtle text-ink border border-sage-200 transition active:scale-95">
               📄 Copy Report
             </button>
@@ -640,12 +643,12 @@
           <div class="p-3.5 rounded-2xl bg-amberwarm-100/80 border border-amberwarm-600/25 text-xs text-ink leading-relaxed flex items-start gap-2.5">
             <span class="text-base shrink-0">🩺</span>
             <div>
-              <strong class="font-bold text-ink">Veterinary Disclaimer:</strong> PawPulse AI Care Lab provides educational wellness organization, safety checks, and triage preparation—it is <strong>not</strong> a licensed veterinarian and does not diagnose, treat, or replace emergency clinical care. Always consult a qualified veterinarian for medical concerns.
+              <strong class="font-bold text-ink">Veterinary Disclaimer:</strong> PawPulse AI Care Lab provides educational wellness organization, safety checks, vision scan notes, and triage preparation—it is <strong>not</strong> a licensed veterinarian and does not diagnose, treat, or replace emergency clinical care. Always consult a qualified veterinarian for medical concerns.
             </div>
           </div>
         </div>
 
-        <!-- 3 AI Tools Grid -->
+        <!-- 3 Core AI Tools Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <!-- Tool 1: Symptom & Behavior Triage Assistant -->
           <div class="bg-white rounded-3xl p-5 border border-sage-200/90 shadow-soft flex flex-col justify-between space-y-4">
@@ -653,8 +656,8 @@
               <div class="flex items-center gap-2">
                 <span class="w-9 h-9 rounded-2xl bg-sage-100 flex items-center justify-center text-lg">🚨</span>
                 <div>
-                  <h3 class="font-display font-bold text-base text-ink">Symptom & Behavior Triage</h3>
-                  <p class="text-[11px] text-ink-muted">Urgency check, red flags & vet questions</p>
+                  <h3 class="font-display font-bold text-base text-ink">Symptom &amp; Behavior Triage</h3>
+                  <p class="text-[11px] text-ink-muted">Urgency check, red flags &amp; vet questions</p>
                 </div>
               </div>
 
@@ -705,8 +708,8 @@
               <div class="flex items-center gap-2">
                 <span class="w-9 h-9 rounded-2xl bg-sage-100 flex items-center justify-center text-lg">🛡️</span>
                 <div>
-                  <h3 class="font-display font-bold text-base text-ink">Food & Habitat Safety Checker</h3>
-                  <p class="text-[11px] text-ink-muted">Species toxins, environment & allergy scan</p>
+                  <h3 class="font-display font-bold text-base text-ink">Food &amp; Habitat Safety Checker</h3>
+                  <p class="text-[11px] text-ink-muted">Species toxins, environment &amp; allergy scan</p>
                 </div>
               </div>
 
@@ -730,7 +733,7 @@
               </div>
 
               <button type="submit" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-sage-500 hover:bg-sage-600 text-white shadow-sm transition active:scale-95">
-                Check Safety & Allergies
+                Check Safety &amp; Allergies
               </button>
             </form>
 
@@ -746,7 +749,7 @@
                 <span class="w-9 h-9 rounded-2xl bg-sage-100 flex items-center justify-center text-lg">🗓️</span>
                 <div>
                   <h3 class="font-display font-bold text-base text-ink">Smart Care Routine Generator</h3>
-                  <p class="text-[11px] text-ink-muted">Tailored daily schedule from profile & logs</p>
+                  <p class="text-[11px] text-ink-muted">Tailored daily schedule from profile &amp; logs</p>
                 </div>
               </div>
 
@@ -772,6 +775,158 @@
 
             <div id="routine-result-box" class="p-3.5 rounded-2xl bg-cream border border-sage-200/80 text-xs space-y-2 min-h-[140px]">
               <p class="text-ink-muted italic">Click “Generate Routine” to build a morning, afternoon, evening, and night care schedule.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tool 4: Lens Vision Scan (Google Lens-Style Photo & Camera AI) -->
+        <div id="lens-vision-card" class="bg-white rounded-3xl p-5 sm:p-6 border border-sage-200/90 shadow-soft space-y-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-sage-100">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-sage-100 border border-sage-200 flex items-center justify-center text-xl shrink-0">
+                📸
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="font-display font-bold text-lg text-ink">Lens Vision Scan</h3>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sage-100 text-sage-700 border border-sage-200">
+                    Camera &amp; Photo AI
+                  </span>
+                </div>
+                <p class="text-xs sm:text-sm text-ink-muted">
+                  Snap a live photo or upload an image of food labels, meds/vaccines, coat/skin, or habitat/tank/stool snapshots for a species-aware breakdown.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="btn-toggle-camera"
+                type="button"
+                onclick="toggleLensCamera()"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream hover:bg-sage-100 text-sage-700 border border-sage-200 transition active:scale-95"
+              >
+                <span>📷</span>
+                <span id="camera-btn-label">Open Camera</span>
+              </button>
+
+              <label
+                for="lens-file-input"
+                class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream hover:bg-cream-subtle text-ink border border-sage-200 transition active:scale-95"
+              >
+                <span>🖼️</span>
+                <span>Upload Photo</span>
+              </label>
+              <input
+                id="lens-file-input"
+                type="file"
+                accept="image/*"
+                onchange="handleLensFileUpload(event)"
+                class="sr-only"
+              />
+            </div>
+          </div>
+
+          <!-- Live Camera Stream Container (Hidden until opened) -->
+          <div id="lens-camera-panel" class="hidden p-4 rounded-2xl bg-cream border border-sage-200 space-y-3">
+            <div class="relative rounded-2xl overflow-hidden bg-ink max-w-md mx-auto aspect-video flex items-center justify-center">
+              <video id="lens-video-stream" autoplay playsinline muted class="w-full h-full object-cover"></video>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+              <button
+                type="button"
+                onclick="captureLensPhoto()"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sage-500 hover:bg-sage-600 text-white shadow-sm transition active:scale-95"
+              >
+                <span>⭕ Snap Photo</span>
+              </button>
+              <button
+                type="button"
+                onclick="stopLensCamera()"
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-ink-muted hover:bg-cream-subtle border border-sage-200 transition"
+              >
+                Close Camera
+              </button>
+            </div>
+          </div>
+
+          <canvas id="lens-capture-canvas" class="hidden"></canvas>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Left Column: Image Preview + Scan Controls -->
+            <form onsubmit="runLensVisionScan(event)" class="lg:col-span-6 space-y-3.5">
+              <!-- Conditional Preview Box: Only shows image when an image is captured/uploaded -->
+              <div id="lens-preview-empty" class="p-6 rounded-2xl bg-cream border border-dashed border-sage-300 text-center space-y-1.5">
+                <p class="text-2xl">🔍</p>
+                <p class="text-xs sm:text-sm font-semibold text-ink">No photo selected yet</p>
+                <p class="text-xs text-ink-muted">Click <strong>Open Camera</strong> or <strong>Upload Photo</strong> to preview and scan an image.</p>
+              </div>
+
+              <div id="lens-preview-active" class="hidden p-3 rounded-2xl bg-cream border border-sage-200 space-y-2.5">
+                <div class="relative rounded-2xl overflow-hidden bg-white border border-sage-200 max-h-64 flex items-center justify-center">
+                  <img id="lens-preview-img" alt="Selected photo preview for PawPulse Lens Vision Scan" class="max-h-64 w-full object-contain" />
+                </div>
+                <div class="flex items-center justify-between gap-2 text-xs text-ink-muted">
+                  <span id="lens-image-meta" class="truncate font-medium"></span>
+                  <button type="button" onclick="clearLensImage()" class="text-terracotta-600 hover:underline font-semibold shrink-0">
+                    Remove Photo
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="lens-scan-category" class="block text-xs font-semibold text-ink-muted mb-1">Scan Category</label>
+                  <select id="lens-scan-category" class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400">
+                    <option value="Food & Treat Label">Food &amp; Treat Label</option>
+                    <option value="Medication / Vaccine Label">Medication or Vaccine Label</option>
+                    <option value="Coat, Skin, Ear or Eye">Coat, Skin, Ear or Eye Check</option>
+                    <option value="Habitat, Tank or Litter">Habitat, Tank or Litter / Stool</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="lens-context-input" class="block text-xs font-semibold text-ink-muted mb-1">Extra Context (optional)</label>
+                  <input
+                    id="lens-context-input"
+                    type="text"
+                    placeholder="e.g., New treat bag, itchy ear, tank temp 79°F"
+                    class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-sage-500 hover:bg-sage-600 text-white shadow-sm transition active:scale-95"
+              >
+                ✨ Run Lens Vision Scan
+              </button>
+            </form>
+
+            <!-- Right Column: Structured Vision Analysis Result -->
+            <div class="lg:col-span-6 p-4 sm:p-5 rounded-2xl bg-cream border border-sage-200/80 space-y-3 min-h-[220px] flex flex-col justify-between">
+              <div id="lens-result-box" class="text-xs sm:text-sm space-y-2.5">
+                <p class="text-ink-muted italic">
+                  Upload or snap a photo, select a scan category, and run Lens Vision Scan to get observations, species/allergy considerations, and next steps.
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-sage-200/70">
+                <button
+                  type="button"
+                  onclick="saveLensScanToQuickLog()"
+                  class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-sage-100 text-sage-700 border border-sage-200 transition"
+                >
+                  ⚡ Save to Quick Logs
+                </button>
+                <button
+                  type="button"
+                  onclick="saveLensScanToVetNotes()"
+                  class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sage-500 hover:bg-sage-600 text-white transition"
+                >
+                  🩺 Save to Vet Notes
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -801,7 +956,7 @@
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sage-100 text-sage-700 border border-sage-200">
             pawpulse_account_bucket_v1::
           </span>
-          <h3 id="account-modal-title" class="font-display font-bold text-lg text-ink mt-1">Email Accounts & Profiles</h3>
+          <h3 id="account-modal-title" class="font-display font-bold text-lg text-ink mt-1">Email Accounts &amp; Profiles</h3>
         </div>
         <button type="button" onclick="closeAccountModal()" class="p-1.5 rounded-xl hover:bg-cream-subtle text-ink-muted" aria-label="Close modal">✕</button>
       </div>
@@ -843,7 +998,7 @@
             Cancel
           </button>
           <button type="submit" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sage-500 hover:bg-sage-600 text-white shadow-sm transition active:scale-95">
-            Save & Use Email
+            Save &amp; Use Email
           </button>
         </div>
       </form>
@@ -889,8 +1044,8 @@
               <option value="Rabbit">Rabbit</option>
               <option value="Small Mammal">Small Mammal</option>
               <option value="Reptile">Reptile</option>
-              <option value="Fish & Aquatics">Fish & Aquatics</option>
-              <option value="Ferret & Exotics">Ferret & Exotics</option>
+              <option value="Fish &amp; Aquatics">Fish &amp; Aquatics</option>
+              <option value="Ferret &amp; Exotics">Ferret &amp; Exotics</option>
             </select>
           </div>
         </div>
@@ -947,6 +1102,40 @@
           </div>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: VET SUMMARY EXPORT MODAL -->
+  <div id="vet-export-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/45 backdrop-blur-xs p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="vet-export-modal-title">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 border border-sage-200 shadow-float space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sage-100 text-sage-700 border border-sage-200">
+            Clinic Handout Export
+          </span>
+          <h3 id="vet-export-modal-title" class="font-display font-bold text-lg text-ink mt-1">Vet Summary Export</h3>
+        </div>
+        <button type="button" onclick="closeVetExportModal()" class="p-1.5 rounded-xl hover:bg-cream-subtle text-ink-muted" aria-label="Close modal">✕</button>
+      </div>
+
+      <textarea
+        id="vet-export-textarea"
+        rows="12"
+        readonly
+        class="w-full p-3.5 rounded-2xl text-xs font-mono bg-cream border border-sage-200 text-ink focus:outline-none"
+      ></textarea>
+
+      <div class="flex flex-wrap items-center justify-end gap-2">
+        <button type="button" onclick="copyVetSummaryText()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream hover:bg-cream-subtle text-ink border border-sage-200 transition">
+          📄 Copy Text
+        </button>
+        <button type="button" onclick="exportJsonBackup()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream hover:bg-cream-subtle text-ink border border-sage-200 transition">
+          💾 Download JSON
+        </button>
+        <button type="button" onclick="closeVetExportModal(); window.print();" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sage-500 hover:bg-sage-600 text-white shadow-sm transition">
+          🖨️ Print / PDF
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1105,6 +1294,12 @@
     let state = createEmptyBucketState();
     let lastGeneratedRoutine = null;
 
+    // Lens Vision Scan runtime state
+    let lensImageDataUrl = null;
+    let lensImageName = '';
+    let lensMediaStream = null;
+    let lastLensScanSummary = null;
+
     /**
      * =========================================================================
      * 2. LOCAL EMAIL-PROFILE ACCOUNTS (pawpulse_account_bucket_v1::)
@@ -1241,12 +1436,12 @@
         if (label) label.textContent = display;
         if (onboardingPill) onboardingPill.textContent = `Account: ${currentAccountEmail}`;
         if (footerSummary) footerSummary.textContent = `PawPulse • Active Email Bucket: ${currentAccountEmail}`;
-        if (statusBadge) statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-sage-500"></span><span>Email Bucket</span>`;
+        if (statusBadge) statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-sage-500"></span><span>Offline / Local Email</span>`;
       } else {
         if (label) label.textContent = 'Guest Local';
         if (onboardingPill) onboardingPill.textContent = 'Guest Local Bucket';
         if (footerSummary) footerSummary.textContent = 'PawPulse • Guest Local Bucket (Add an email to separate accounts)';
-        if (statusBadge) statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-sage-400"></span><span>Guest Local</span>`;
+        if (statusBadge) statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-sage-400"></span><span>Offline / Guest Local</span>`;
       }
     }
 
@@ -1338,6 +1533,7 @@
       const norm = normalizeEmail(email);
       if (!norm) return;
 
+      stopLensCamera();
       writeBucket(currentAccountEmail, state);
       currentAccountEmail = norm;
       writeSessionEmail(norm);
@@ -1345,6 +1541,7 @@
       state = loadBucket(norm);
       writeBucket(norm, state);
       lastGeneratedRoutine = null;
+      lastLensScanSummary = null;
 
       updateAccountHeaderUI();
       renderAll();
@@ -1355,11 +1552,13 @@
     }
 
     function signOutEmailAccount() {
+      stopLensCamera();
       writeBucket(currentAccountEmail, state);
       currentAccountEmail = null;
       writeSessionEmail(null);
       state = loadBucket(null);
       lastGeneratedRoutine = null;
+      lastLensScanSummary = null;
 
       updateAccountHeaderUI();
       closeAccountModal();
@@ -1393,10 +1592,12 @@
     }
 
     function resetCurrentAccountData() {
+      stopLensCamera();
       const savedKey = state.geminiApiKey || '';
       state = createEmptyBucketState();
       state.geminiApiKey = savedKey;
       lastGeneratedRoutine = null;
+      lastLensScanSummary = null;
       saveState();
       renderAll();
       showToast(currentAccountEmail ? `Reset data for ${currentAccountEmail}` : 'Reset Guest Local data');
@@ -1557,6 +1758,7 @@
       state.activePetId = petId;
       state.logFilter = 'All';
       lastGeneratedRoutine = null;
+      lastLensScanSummary = null;
       saveState();
       renderAll();
     }
@@ -1602,6 +1804,9 @@
           <button type="button" onclick="openPetModal('${pet.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream hover:bg-cream-subtle text-ink border border-sage-200 transition active:scale-95">
             <span>✏️ Edit Profile</span>
           </button>
+          <button type="button" onclick="openLensScanSection()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream hover:bg-sage-100 text-sage-700 border border-sage-200 transition active:scale-95">
+            <span>📸 Lens Scan</span>
+          </button>
           <button type="button" onclick="switchTab('ai-lab')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sage-100 hover:bg-sage-200/80 text-sage-700 border border-sage-200 transition active:scale-95">
             <span>✨ AI Care Lab</span>
           </button>
@@ -1609,7 +1814,18 @@
       `;
     }
 
+    function openLensScanSection() {
+      switchTab('ai-lab');
+      setTimeout(() => {
+        const lensCard = document.getElementById('lens-vision-card');
+        if (lensCard) lensCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+
     function switchTab(tabName, skipSave = false) {
+      if (tabName !== 'ai-lab') {
+        stopLensCamera();
+      }
       state.activeTab = tabName;
       if (!skipSave) saveState();
       updateTabButtons();
@@ -1877,7 +2093,7 @@
                     <button type="button" onclick="applyOneYearBooster('${v.id}')" class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-white hover:bg-sage-100 text-sage-700 border border-sage-200 transition">
                       +1 Yr Booster
                     </button>
-                    <button type="button" onclick="deleteVaccineRecord('${v.id}')" class="px-2 py-1 rounded-xl text-xs font-semibold text-ink-light hover:text-terracotta-600 hover:bg-terracotta-100/70 transition" title="Delete vaccine">
+                    <button type="button" onclick="deleteVaccineRecord('${v.id}')" class="px-2.5 py-1 rounded-xl text-xs font-semibold text-ink-light hover:text-terracotta-600 hover:bg-terracotta-100/70 transition" title="Delete vaccine">
                       ✕
                     </button>
                   </div>
@@ -1893,11 +2109,11 @@
                     <span class="font-semibold text-ink">${escapeHtml(v.givenDate || '—')}</span>
                   </div>
                   <div class="p-2 rounded-xl bg-white border border-sage-200/70">
-                    <span class="block text-[10px] uppercase tracking-wider text-ink-light">Next Due</span>
+                    <span class="block text-[10px] uppercase tracking-wider text-ink-light">Booster Due</span>
                     <span class="font-semibold text-ink">${escapeHtml(v.dueDate)}</span>
                   </div>
                   <div class="p-2 rounded-xl bg-white border border-sage-200/70">
-                    <span class="block text-[10px] uppercase tracking-wider text-ink-light">Lot / Batch</span>
+                    <span class="block text-[10px] uppercase tracking-wider text-ink-light">Batch / Lot</span>
                     <span class="font-mono font-semibold text-ink">${escapeHtml(v.lotNumber || '—')}</span>
                   </div>
                 </div>
@@ -2383,7 +2599,7 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div class="space-y-2.5">
-            <h4 class="font-display font-bold text-sm uppercase tracking-wider text-sage-700">💉 Vaccines & Immunizations</h4>
+            <h4 class="font-display font-bold text-sm uppercase tracking-wider text-sage-700">💉 Vaccines &amp; Immunizations</h4>
             <div class="space-y-2">
               ${(pet.vaccines || []).map(v => {
                 const st = getVaccineStatus(v.dueDate);
@@ -2460,6 +2676,23 @@
         'RECENT LOGS:',
         ...(pet.logs || []).slice(0, 8).map(l => `- [${l.category}] ${l.summary} (${new Date(l.timestamp).toLocaleString()})`)
       ].join('\n');
+    }
+
+    function openVetExportModal() {
+      const pet = getActivePet();
+      const modal = document.getElementById('vet-export-modal');
+      const area = document.getElementById('vet-export-textarea');
+      if (!pet || !modal || !area) return;
+      area.value = buildVetReportText(pet);
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeVetExportModal() {
+      const modal = document.getElementById('vet-export-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
     function copyVetSummaryText() {
@@ -2692,7 +2925,7 @@
 
     /**
      * =========================================================================
-     * 8. AI CARE LAB (GEMINI API + RICH LOCAL RULE-BASED FALLBACK)
+     * 8. AI CARE LAB (GEMINI API + LOCAL FALLBACK + LENS VISION SCAN)
      * =========================================================================
      */
     function renderAiLabHeader(pet) {
@@ -2746,18 +2979,31 @@
       };
     }
 
-    async function callGeminiIfConfigured(promptText) {
+    async function callGeminiIfConfigured(promptText, inlineImageDataUrl = null) {
       const apiKey = (state.geminiApiKey || '').trim();
       if (!apiKey || !navigator.onLine) return null;
 
       try {
+        const parts = [{ text: promptText }];
+        if (inlineImageDataUrl && inlineImageDataUrl.startsWith('data:')) {
+          const match = inlineImageDataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+          if (match) {
+            parts.push({
+              inline_data: {
+                mime_type: match[1],
+                data: match[2]
+              }
+            });
+          }
+        }
+
         const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
         const response = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: promptText }] }],
-            generationConfig: { temperature: 0.4, maxOutputTokens: 600 }
+            contents: [{ parts }],
+            generationConfig: { temperature: 0.4, maxOutputTokens: 700 }
           })
         });
         if (!response.ok) return null;
@@ -2876,7 +3122,6 @@
       const flags = [];
       const notes = [];
 
-      // Check against logged allergies first
       const allergies = (pet.allergies || []).filter(a => (typeof a === 'string' ? a : a.allergen) !== 'None known');
       allergies.forEach(a => {
         const allergenName = (typeof a === 'string' ? a : a.allergen).toLowerCase();
@@ -2928,7 +3173,7 @@
       const itemText = document.getElementById('safety-item-input').value.trim();
       if (!itemText) return;
 
-      box.innerHTML = `<p class="text-sage-700 font-medium animate-pulse">Checking ${escapeHtml(checkType)} against ${escapeHtml(pet.species)} safety & allergies...</p>`;
+      box.innerHTML = `<p class="text-sage-700 font-medium animate-pulse">Checking ${escapeHtml(checkType)} against ${escapeHtml(pet.species)} safety &amp; allergies...</p>`;
 
       const snapshot = buildPetSnapshot(pet);
       const local = localSafetyCheck(pet, checkType, itemText);
@@ -3066,6 +3311,284 @@
       renderHealthVaultSection(pet);
       renderVetReport(pet);
       showToast(`Saved routine to ${pet.name}’s Vet Visit Notes`);
+    }
+
+    /**
+     * -----------------------------------------------------------------------
+     * LENS VISION SCAN (CAMERA + UPLOAD + GEMINI VISION + LOCAL FALLBACK)
+     * -----------------------------------------------------------------------
+     */
+    function setLensPreviewImage(dataUrl, label) {
+      lensImageDataUrl = dataUrl;
+      lensImageName = label || 'Captured photo';
+
+      const emptyBox = document.getElementById('lens-preview-empty');
+      const activeBox = document.getElementById('lens-preview-active');
+      const imgEl = document.getElementById('lens-preview-img');
+      const metaEl = document.getElementById('lens-image-meta');
+
+      if (lensImageDataUrl) {
+        if (emptyBox) emptyBox.classList.add('hidden');
+        if (activeBox) activeBox.classList.remove('hidden');
+        if (imgEl) imgEl.src = lensImageDataUrl;
+        if (metaEl) metaEl.textContent = lensImageName;
+      } else {
+        if (emptyBox) emptyBox.classList.remove('hidden');
+        if (activeBox) activeBox.classList.add('hidden');
+        if (imgEl) imgEl.removeAttribute('src');
+        if (metaEl) metaEl.textContent = '';
+      }
+    }
+
+    function clearLensImage() {
+      setLensPreviewImage(null, '');
+      const fileInput = document.getElementById('lens-file-input');
+      if (fileInput) fileInput.value = '';
+    }
+
+    function handleLensFileUpload(event) {
+      const file = event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Please select a valid image file.', 'error');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const sizeKb = Math.max(1, Math.round(file.size / 1024));
+        setLensPreviewImage(reader.result, `${file.name} (${sizeKb} KB)`);
+        showToast(`Loaded ${file.name} for Lens Scan`);
+      };
+      reader.onerror = () => {
+        showToast('Could not read the selected image.', 'error');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function toggleLensCamera() {
+      if (lensMediaStream) {
+        stopLensCamera();
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('Camera API not available here—use Upload Photo instead.', 'error');
+        return;
+      }
+
+      try {
+        lensMediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment' },
+          audio: false
+        });
+        const panel = document.getElementById('lens-camera-panel');
+        const video = document.getElementById('lens-video-stream');
+        const btnLabel = document.getElementById('camera-btn-label');
+        if (video) video.srcObject = lensMediaStream;
+        if (panel) panel.classList.remove('hidden');
+        if (btnLabel) btnLabel.textContent = 'Stop Camera';
+      } catch (err) {
+        console.warn('Camera permission or access error:', err);
+        showToast('Camera access unavailable—use Upload Photo instead.', 'error');
+      }
+    }
+
+    function stopLensCamera() {
+      if (lensMediaStream) {
+        lensMediaStream.getTracks().forEach(track => track.stop());
+        lensMediaStream = null;
+      }
+      const video = document.getElementById('lens-video-stream');
+      const panel = document.getElementById('lens-camera-panel');
+      const btnLabel = document.getElementById('camera-btn-label');
+      if (video) video.srcObject = null;
+      if (panel) panel.classList.add('hidden');
+      if (btnLabel) btnLabel.textContent = 'Open Camera';
+    }
+
+    function captureLensPhoto() {
+      const video = document.getElementById('lens-video-stream');
+      const canvas = document.getElementById('lens-capture-canvas');
+      if (!video || !canvas || !video.videoWidth || !video.videoHeight) {
+        showToast('Camera frame not ready yet.', 'error');
+        return;
+      }
+
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      setLensPreviewImage(dataUrl, `Camera Snapshot (${canvas.width}x${canvas.height})`);
+      stopLensCamera();
+      showToast('Captured photo from camera');
+    }
+
+    function buildLocalLensAnalysis(pet, category, contextText) {
+      const allergies = (pet.allergies || []).filter(a => (typeof a === 'string' ? a : a.allergen) !== 'None known');
+      const allergySummary = allergies.length > 0 ? allergies.map(formatAllergyLabel).join(', ') : 'None logged';
+      const safetyCheck = localSafetyCheck(pet, category, `${contextText} ${lensImageName}`);
+
+      const guidanceByCategory = {
+        'Food & Treat Label': [
+          `Verify full ingredient list & guaranteed analysis for a ${pet.species} (${pet.breed}, ${pet.weightKg} ${pet.weightUnit || 'kg'}).`,
+          `Logged allergies to screen against: ${allergySummary}.`,
+          `Introduce any new food or treat gradually and monitor stool, appetite, and skin over 48 hours.`
+        ],
+        'Medication / Vaccine Label': [
+          `Confirm exact drug/vaccine name, concentration, dose strength, expiration date, and storage instructions on the label.`,
+          `Cross-check against ${pet.name}’s weight (${pet.weightKg} ${pet.weightUnit || 'kg'}) and current prescriptions/vaccines before giving any dose.`
+        ],
+        'Coat, Skin, Ear or Eye': [
+          `Inspect in bright, even light for redness, discharge, hair loss, scabs, swelling, or squinting without touching painful areas.`,
+          `Note exact location and onset time; if discomfort, odor, discharge, or behavior changes appear, schedule a vet exam.`
+        ],
+        'Habitat, Tank or Litter': [
+          `Check enclosure cleanliness, ventilation/filtration, safe substrate/bedding, and species-appropriate temperature/humidity/water parameters for ${pet.name} (${pet.species}).`,
+          `Record any unusual waste, odor, condensation, or equipment changes in Quick Logs.`
+        ]
+      };
+
+      const steps = guidanceByCategory[category] || guidanceByCategory['Food & Treat Label'];
+      const combinedFlags = [...safetyCheck.flags];
+
+      return {
+        category,
+        badgeClass: combinedFlags.length > 0
+          ? 'bg-terracotta-100 text-terracotta-600 border-terracotta-500/30'
+          : 'bg-sage-100 text-sage-800 border-sage-200',
+        headline: combinedFlags.length > 0
+          ? `Caution Flagged for ${pet.name}`
+          : `Lens Scan Ready for ${pet.name}`,
+        photoNote: lensImageDataUrl
+          ? `Photo attached (${lensImageName})${contextText ? ` • Context: "${contextText}"` : ''}.`
+          : `No photo attached—using context notes${contextText ? ` ("${contextText}")` : ''} & ${pet.species} profile.`,
+        flags: combinedFlags,
+        steps
+      };
+    }
+
+    async function runLensVisionScan(event) {
+      event.preventDefault();
+      const pet = getActivePet();
+      const box = document.getElementById('lens-result-box');
+      if (!pet || !box) return;
+
+      const category = document.getElementById('lens-scan-category').value;
+      const contextText = document.getElementById('lens-context-input').value.trim();
+
+      if (!lensImageDataUrl && !contextText) {
+        showToast('Upload/snap a photo or enter scan context first.', 'error');
+        return;
+      }
+
+      box.innerHTML = `<p class="text-sage-700 font-medium animate-pulse">Running Lens Vision Scan (${escapeHtml(category)}) for ${escapeHtml(pet.name)}...</p>`;
+
+      const local = buildLocalLensAnalysis(pet, category, contextText);
+      const snapshot = buildPetSnapshot(pet);
+
+      const prompt = [
+        `You are PawPulse Lens Vision Scan, a helpful pet wellness assistant (not a veterinarian).`,
+        `Scan Category: ${category}`,
+        `Pet Profile: ${JSON.stringify(snapshot)}`,
+        `User Context Note: ${contextText || 'None provided'}`,
+        `Analyze the image (if attached) and context for ${pet.name}. Summarize key observations, any allergy/safety considerations, and practical next steps concisely.`
+      ].join('\n');
+
+      const aiText = await callGeminiIfConfigured(prompt, lensImageDataUrl);
+
+      if (aiText) {
+        lastLensScanSummary = {
+          category,
+          summary: `[Lens Scan — ${category}] ${aiText.slice(0, 260)}`
+        };
+        box.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${local.badge}">${escapeHtml(local.headline)}</span>
+            <span class="text-[10px] text-sage-700 font-semibold">Gemini Vision</span>
+          </div>
+          <p class="text-[11px] text-ink-muted">${escapeHtml(local.photoNote)}</p>
+          <div class="text-ink whitespace-pre-line leading-relaxed">${escapeHtml(aiText)}</div>
+        `;
+      } else {
+        const plainSummary = [
+          local.headline,
+          local.photoNote,
+          ...local.flags,
+          ...local.steps
+        ].join(' ');
+
+        lastLensScanSummary = {
+          category,
+          summary: `[Lens Scan — ${category}] ${plainSummary.slice(0, 260)}`
+        };
+
+        box.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${local.badge}">${escapeHtml(local.headline)}</span>
+            <span class="text-[10px] text-ink-light font-semibold">Local Lens AI</span>
+          </div>
+          <p class="text-[11px] text-ink-muted">${escapeHtml(local.photoNote)}</p>
+          ${local.flags.length > 0 ? `
+            <ul class="list-disc pl-4 text-terracotta-600 font-semibold text-xs space-y-1">
+              ${local.flags.map(f => `<li>${escapeHtml(f)}</li>`).join('')}
+            </ul>
+          ` : ''}
+          <ul class="list-disc pl-4 text-ink text-xs space-y-1 leading-relaxed">
+            ${local.steps.map(s => `<li>${escapeHtml(s)}</li>`).join('')}
+          </ul>
+        `;
+      }
+    }
+
+    function saveLensScanToQuickLog() {
+      const pet = getActivePet();
+      if (!pet) return;
+      const category = document.getElementById('lens-scan-category').value;
+      const contextText = document.getElementById('lens-context-input').value.trim();
+      const textToLog = lastLensScanSummary
+        ? lastLensScanSummary.summary
+        : `Lens Vision Scan (${category})${contextText ? `: ${contextText}` : ''}`;
+
+      pet.logs = pet.logs || [];
+      pet.logs.unshift({
+        id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        category: category === 'Food & Treat Label' ? 'Feeding' : (category === 'Medication / Vaccine Label' ? 'Medication' : 'Mood'),
+        icon: '📸',
+        summary: textToLog,
+        timestamp: new Date().toISOString()
+      });
+
+      saveState();
+      renderQuickLogsSection(pet);
+      renderTrendsSection(pet);
+      renderVetReport(pet);
+      showToast(`Saved Lens Scan to ${pet.name}’s Quick Logs`);
+    }
+
+    function saveLensScanToVetNotes() {
+      const pet = getActivePet();
+      if (!pet) return;
+      const category = document.getElementById('lens-scan-category').value;
+      const contextText = document.getElementById('lens-context-input').value.trim();
+      const noteText = lastLensScanSummary
+        ? lastLensScanSummary.summary
+        : `Lens Vision Scan (${category})${contextText ? ` — ${contextText}` : ''}${lensImageName ? ` [${lensImageName}]` : ''}`;
+
+      pet.vetNotes = pet.vetNotes || [];
+      pet.vetNotes.unshift({
+        id: `note-${Date.now()}`,
+        date: daysFromNowISO(0),
+        reason: `Lens Scan (${category})`,
+        clinic: 'PawPulse Lens Vision Scan',
+        summary: noteText
+      });
+
+      saveState();
+      renderHealthVaultSection(pet);
+      renderVetReport(pet);
+      showToast(`Saved Lens Scan to ${pet.name}’s Vet Notes`);
     }
 
     /**
