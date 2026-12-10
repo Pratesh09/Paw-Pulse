@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>PawPulse — Pet Health &amp; Wellness Tracker</title>
 
   <!-- Google Fonts: Inter & Plus Jakarta Sans -->
@@ -63,15 +63,49 @@
   </script>
 
   <style>
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
     body {
       background-color: #FAF8F5;
       color: #1E2D24;
       font-family: 'Inter', system-ui, sans-serif;
       -webkit-font-smoothing: antialiased;
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      padding-bottom: env(safe-area-inset-bottom);
     }
 
     h1, h2, h3, h4, .font-display {
       font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    /* Prevent iOS Safari auto-zoom on input/select/textarea focus on mobile */
+    @media (max-width: 640px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
+
+    /* Smooth scrolling & overscroll containment on mobile modals and horizontal tracks */
+    .mobile-scroll-x {
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .mobile-scroll-x::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mobile-modal-scroll {
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .wrap-anywhere-safe {
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     ::-webkit-scrollbar {
@@ -117,32 +151,32 @@
 <body class="min-h-screen flex flex-col selection:bg-sage-200 selection:text-sage-800">
 
   <!-- Toast Banner Container -->
-  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0 no-print" aria-live="polite"></div>
+  <div id="toast-container" class="fixed top-3 right-3 left-3 sm:left-auto sm:top-4 sm:right-4 z-50 flex flex-col gap-2 max-w-sm sm:w-full mx-auto sm:mx-0 pointer-events-none no-print" aria-live="polite"></div>
 
   <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur-md border-b border-sage-200/80 no-print">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+  <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur-md border-b border-sage-200/80 no-print" style="padding-top: env(safe-area-inset-top);">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 min-h-[4rem] py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
       <!-- Brand Identity -->
-      <div class="flex items-center gap-2.5 shrink-0">
-        <div class="w-10 h-10 rounded-2xl bg-sage-500 text-white flex items-center justify-center shadow-card">
+      <div class="flex items-center gap-2 shrink-0 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-sage-500 text-white flex items-center justify-center shadow-card shrink-0">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 13.5c-2.6 0-4.8 1.6-5.5 3.8-.3 1 .4 2.2 1.5 2.2h8c1.1 0 1.8-1.2 1.5-2.2-.7-2.2-2.9-3.8-5.5-3.8zM7.5 11.5c1.1 0 2-1.1 2-2.5S8.6 6.5 7.5 6.5s-2 1.1-2 2.5.9 2.5 2 2.5zm4.5-1c1.2 0 2.2-1.2 2.2-2.7S13.2 5.1 12 5.1s-2.2 1.2-2.2 2.7.9 2.7 2.2 2.7zm4.5 1c1.1 0 2-1.1 2-2.5s-.9-2.5-2-2.5-2 1.1-2 2.5.9 2.5 2 2.5z"/>
           </svg>
         </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="font-display font-extrabold text-lg tracking-tight text-ink">PawPulse</span>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sage-100 text-sage-700 border border-sage-200">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="font-display font-extrabold text-base sm:text-lg tracking-tight text-ink truncate">PawPulse</span>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sage-100 text-sage-700 border border-sage-200">
               All-Species MVP
             </span>
           </div>
-          <p class="text-xs text-ink-muted hidden sm:block">Multi-Species Wellness Companion</p>
+          <p class="text-xs text-ink-muted hidden lg:block">Multi-Species Wellness Companion</p>
         </div>
       </div>
 
       <!-- Account Switcher, Storage Badge, Pet Switcher & Add Pet -->
-      <div class="flex items-center gap-2 overflow-x-auto py-1 max-w-[65vw] sm:max-w-none">
-        <span id="storage-status-badge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-sage-100 text-sage-700 border border-sage-200 shrink-0">
+      <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto mobile-scroll-x py-1 w-full sm:w-auto sm:max-w-[70%] justify-start sm:justify-end min-w-0">
+        <span id="storage-status-badge" class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-sage-100 text-sage-700 border border-sage-200 shrink-0">
           <span class="w-2 h-2 rounded-full bg-sage-500"></span>
           <span>Offline / Local</span>
         </span>
@@ -151,50 +185,50 @@
           id="btn-account-switcher"
           type="button"
           onclick="openAccountModal()"
-          class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-sage-50 text-ink border border-sage-200 shadow-sm transition active:scale-95"
+          class="min-h-[44px] shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-sage-50 text-ink border border-sage-200 shadow-sm transition active:scale-95"
           title="Create or switch local email accounts"
         >
           <span>✉️</span>
-          <span id="active-account-label" class="max-w-[120px] sm:max-w-[175px] truncate">Guest Local</span>
+          <span id="active-account-label" class="max-w-[105px] xs:max-w-[130px] sm:max-w-[175px] truncate">Guest Local</span>
         </button>
 
-        <div id="pet-switcher" class="flex items-center gap-1.5" role="tablist" aria-label="Select Pet"></div>
+        <div id="pet-switcher" class="flex items-center gap-1.5 shrink-0" role="tablist" aria-label="Select Pet"></div>
 
         <button
           id="btn-add-pet"
           type="button"
           onclick="openPetModal(null)"
-          class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sage-500 hover:bg-sage-600 text-white shadow-sm transition active:scale-95"
+          class="min-h-[44px] shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sage-500 hover:bg-sage-600 text-white shadow-sm transition active:scale-95"
           title="Add a new pet profile"
         >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
           </svg>
-          <span class="hidden md:inline">Add Pet</span>
+          <span>Add Pet</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-5 sm:space-y-6 min-w-0">
 
     <!-- 1. ZERO-PET ONBOARDING SCREEN -->
-    <section id="empty-onboarding-state" class="hidden bg-white rounded-3xl p-8 sm:p-12 border border-sage-200/90 shadow-soft text-center max-w-2xl mx-auto my-6 space-y-6 animate-pop">
-      <div class="w-20 h-20 rounded-3xl bg-sage-100 border border-sage-200 flex items-center justify-center text-4xl mx-auto shadow-inner">
+    <section id="empty-onboarding-state" class="hidden bg-white rounded-3xl p-6 sm:p-12 border border-sage-200/90 shadow-soft text-center max-w-2xl mx-auto my-3 sm:my-6 space-y-5 sm:space-y-6 animate-pop">
+      <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-sage-100 border border-sage-200 flex items-center justify-center text-3xl sm:text-4xl mx-auto shadow-inner">
         🐾
       </div>
-      <div class="space-y-2">
-        <span id="onboarding-account-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sage-100 text-sage-700 border border-sage-200">
+      <div class="space-y-2 min-w-0">
+        <span id="onboarding-account-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sage-100 text-sage-700 border border-sage-200 max-w-full truncate wrap-anywhere-safe">
           Guest Local Bucket
         </span>
-        <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-ink">Start Your Pet’s Wellness Sanctuary</h1>
+        <h1 class="font-display font-extrabold text-xl sm:text-3xl text-ink">Start Your Pet’s Wellness Sanctuary</h1>
         <p class="text-sm sm:text-base text-ink-muted max-w-lg mx-auto leading-relaxed">
           No pets exist yet in this account bucket. Add your first companion—dog, cat, bird, rabbit, small mammal, reptile, fish, or exotic—to start 5-second logging, vaccine tracking, trends, and AI care insights.
         </p>
       </div>
 
-      <div class="flex flex-wrap justify-center gap-2 text-xl py-1" aria-label="Supported Species">
+      <div class="flex flex-wrap justify-center gap-2 text-lg sm:text-xl py-1" aria-label="Supported Species">
         <span class="px-3 py-1.5 rounded-2xl bg-cream border border-sage-200/80" title="Dog">🐕</span>
         <span class="px-3 py-1.5 rounded-2xl bg-cream border border-sage-200/80" title="Cat">🐈</span>
         <span class="px-3 py-1.5 rounded-2xl bg-cream border border-sage-200/80" title="Bird">🦜</span>
@@ -205,11 +239,11 @@
         <span class="px-3 py-1.5 rounded-2xl bg-cream border border-sage-200/80" title="Ferret &amp; Exotics">🦦</span>
       </div>
 
-      <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+      <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
         <button
           type="button"
           onclick="openPetModal(null)"
-          class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl text-base font-bold bg-sage-500 hover:bg-sage-600 text-white shadow-card transition active:scale-95"
+          class="min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl text-base font-bold bg-sage-500 hover:bg-sage-600 text-white shadow-card transition active:scale-95"
         >
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
@@ -219,7 +253,7 @@
         <button
           type="button"
           onclick="openAccountModal()"
-          class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl text-sm font-semibold bg-cream hover:bg-sage-100 text-sage-700 border border-sage-200 transition active:scale-95"
+          class="min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl text-sm font-semibold bg-cream hover:bg-sage-100 text-sage-700 border border-sage-200 transition active:scale-95"
         >
           <span>✉️ Switch / Create Email Account</span>
         </button>
@@ -227,40 +261,40 @@
     </section>
 
     <!-- ACTIVE WORKSPACE -->
-    <div id="active-workspace" class="space-y-6">
+    <div id="active-workspace" class="space-y-5 sm:space-y-6 min-w-0">
 
       <!-- Active Pet Hero Card -->
-      <section id="pet-hero-card" class="bg-white rounded-3xl p-4 sm:p-6 border border-sage-200/90 shadow-soft flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 no-print"></section>
+      <section id="pet-hero-card" class="bg-white rounded-3xl p-4 sm:p-6 border border-sage-200/90 shadow-soft flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 sm:gap-5 no-print min-w-0"></section>
 
       <!-- Primary Navigation Tabs -->
-      <nav class="flex items-center gap-2 overflow-x-auto pb-1 no-print" aria-label="Tracker Sections">
-        <button type="button" data-tab="quick-log" onclick="switchTab('quick-log')" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-semibold transition whitespace-nowrap">
+      <nav class="flex items-center gap-2 overflow-x-auto mobile-scroll-x pb-1 no-print" aria-label="Tracker Sections">
+        <button type="button" data-tab="quick-log" onclick="switchTab('quick-log')" class="tab-btn min-h-[44px] shrink-0 flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold transition whitespace-nowrap">
           <span>⚡</span>
           <span>Quick Logs</span>
         </button>
-        <button type="button" data-tab="health-vault" onclick="switchTab('health-vault')" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-semibold transition whitespace-nowrap">
+        <button type="button" data-tab="health-vault" onclick="switchTab('health-vault')" class="tab-btn min-h-[44px] shrink-0 flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold transition whitespace-nowrap">
           <span>🩺</span>
           <span>Health &amp; Vaccine Vault</span>
         </button>
-        <button type="button" data-tab="trends" onclick="switchTab('trends')" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-semibold transition whitespace-nowrap">
+        <button type="button" data-tab="trends" onclick="switchTab('trends')" class="tab-btn min-h-[44px] shrink-0 flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold transition whitespace-nowrap">
           <span>📈</span>
           <span>Health Trends</span>
         </button>
-        <button type="button" data-tab="vet-report" onclick="switchTab('vet-report')" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-semibold transition whitespace-nowrap">
+        <button type="button" data-tab="vet-report" onclick="switchTab('vet-report')" class="tab-btn min-h-[44px] shrink-0 flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold transition whitespace-nowrap">
           <span>📋</span>
           <span>Vet Summary</span>
         </button>
-        <button type="button" data-tab="ai-lab" onclick="switchTab('ai-lab')" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-semibold transition whitespace-nowrap">
+        <button type="button" data-tab="ai-lab" onclick="switchTab('ai-lab')" class="tab-btn min-h-[44px] shrink-0 flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold transition whitespace-nowrap">
           <span>✨</span>
           <span>AI Care Lab</span>
         </button>
       </nav>
 
       <!-- TAB 1: 5-SECOND QUICK LOGS -->
-      <section id="panel-quick-log" class="tab-panel space-y-6 no-print">
-        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sage-200/90 shadow-soft">
+      <section id="panel-quick-log" class="tab-panel space-y-5 sm:space-y-6 no-print min-w-0">
+        <div class="bg-white rounded-3xl p-4 sm:p-6 border border-sage-200/90 shadow-soft min-w-0">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-            <div>
+            <div class="min-w-0">
               <h2 class="font-display font-bold text-lg sm:text-xl text-ink">5-Second Quick Logs</h2>
               <p class="text-xs sm:text-sm text-ink-muted">One-tap care logging for <span class="active-pet-name font-semibold text-sage-700"></span> with automatic timestamps.</p>
             </div>
@@ -268,28 +302,28 @@
               id="quick-note-input"
               type="text"
               placeholder="Optional note (e.g., 1 cup kibble, basking 95°F, brisk walk)..."
-              class="w-full sm:w-80 px-3.5 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400 text-ink placeholder:text-ink-light"
+              class="w-full sm:w-80 min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400 text-ink placeholder:text-ink-light"
             />
           </div>
 
           <div id="quick-log-buttons-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-sage-200/90 shadow-soft space-y-4">
-            <div class="flex items-center justify-between">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 min-w-0">
+          <div class="lg:col-span-5 bg-white rounded-3xl p-4 sm:p-6 border border-sage-200/90 shadow-soft space-y-4 min-w-0">
+            <div class="flex items-center justify-between gap-2">
               <h3 class="font-display font-bold text-base sm:text-lg text-ink">Today’s Care Snapshot</h3>
-              <span id="today-date-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-sage-100 text-sage-700"></span>
+              <span id="today-date-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-sage-100 text-sage-700 shrink-0"></span>
             </div>
-            <div id="today-counters-grid" class="grid grid-cols-2 gap-2.5"></div>
+            <div id="today-counters-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2.5"></div>
           </div>
 
-          <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border border-sage-200/90 shadow-soft space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="lg:col-span-7 bg-white rounded-3xl p-4 sm:p-6 border border-sage-200/90 shadow-soft space-y-4 min-w-0">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <h3 class="font-display font-bold text-base sm:text-lg text-ink">Care Log Timeline</h3>
-              <div id="log-filter-pills" class="flex flex-wrap gap-1.5"></div>
+              <div id="log-filter-pills" class="flex items-center gap-1.5 overflow-x-auto mobile-scroll-x pb-1 sm:pb-0 sm:flex-wrap"></div>
             </div>
-            <div id="logs-feed-list" class="space-y-2.5 max-h-[430px] overflow-y-auto pr-1"></div>
+            <div id="logs-feed-list" class="space-y-2.5 max-h-[440px] overflow-y-auto mobile-modal-scroll pr-0.5 sm:pr-1"></div>
           </div>
         </div>
       </section>
@@ -743,14 +777,288 @@
           </div>
 
           <!-- Tool 3: Smart Daily Care Routine Generator -->
-          <div class="bg-white rounded-3xl p-5 border border-sage-200/90 shadow-soft flex flex-col justify-between space-y-4">
+          <div class="bg-white rounded-3xl p-4 sm:p-5 border border-sage-200/90 shadow-soft flex flex-col justify-between space-y-4 min-w-0">
             <div class="space-y-3">
               <div class="flex items-center gap-2">
-                <span class="w-9 h-9 rounded-2xl bg-sage-100 flex items-center justify-center text-lg">🗓️</span>
-                <div>
+                <span class="w-9 h-9 rounded-2xl bg-sage-100 flex items-center justify-center text-lg shrink-0">🗓️</span>
+                <div class="min-w-0">
                   <h3 class="font-display font-bold text-base text-ink">Smart Care Routine Generator</h3>
                   <p class="text-[11px] text-ink-muted">Tailored daily schedule from profile &amp; logs</p>
                 </div>
+              </div>
+
+              <div>
+                <label for="routine-focus-input" class="block text-xs font-semibold text-ink-muted mb-1">Routine Focus / Goal (optional)</label>
+                <input
+                  id="routine-focus-input"
+                  type="text"
+                  placeholder="e.g., Weight control, puppy/kitten structure, calm evening"
+                  class="w-full min-h-[44px] px-3 py-2 rounded-xl text-xs sm:text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400"
+                />
+              </div>
+
+              <div class="flex flex-col xs:flex-row items-stretch xs:items-center gap-2">
+                <button type="button" onclick="runRoutineGenerator()" class="min-h-[44px] flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-sage-500 hover:bg-sage-600 text-white shadow-sm transition active:scale-95">
+                  Generate Routine
+                </button>
+                <button type="button" onclick="saveGeneratedRoutineToVetNotes()" class="min-h-[44px] px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-cream hover:bg-sage-100 text-sage-700 border border-sage-200 transition active:scale-95" title="Save routine into Vet Visit Notes">
+                  Save Note
+                </button>
+              </div>
+            </div>
+
+            <div id="routine-result-box" class="p-3.5 rounded-2xl bg-cream border border-sage-200/80 text-xs space-y-2 min-h-[140px] wrap-anywhere-safe">
+              <p class="text-ink-muted italic">Click “Generate Routine” to build a morning, afternoon, evening, and night care schedule.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tool 4: Lens Vision Scan (Google Lens-Style Photo & Camera AI) -->
+        <div id="lens-vision-card" class="bg-white rounded-3xl p-4 sm:p-6 border border-sage-200/90 shadow-soft space-y-5 min-w-0">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-sage-100">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-2xl bg-sage-100 border border-sage-200 flex items-center justify-center text-xl shrink-0">
+                📸
+              </div>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="font-display font-bold text-lg text-ink">Lens Vision Scan</h3>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sage-100 text-sage-700 border border-sage-200">
+                    Camera &amp; Photo AI
+                  </span>
+                </div>
+                <p class="text-xs sm:text-sm text-ink-muted">
+                  Snap a live photo or upload an image of food labels, meds/vaccines, coat/skin, or habitat/tank/stool snapshots for a species-aware breakdown.
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full md:w-auto">
+              <button
+                id="btn-toggle-camera"
+                type="button"
+                onclick="toggleLensCamera()"
+                class="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream hover:bg-sage-100 text-sage-700 border border-sage-200 transition active:scale-95"
+              >
+                <span>📷</span>
+                <span id="camera-btn-label">Open Camera</span>
+              </button>
+
+              <label
+                for="lens-file-input"
+                class="min-h-[44px] cursor-pointer inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream hover:bg-cream-subtle text-ink border border-sage-200 transition active:scale-95"
+              >
+                <span>🖼️</span>
+                <span>Upload Photo</span>
+              </label>
+              <input
+                id="lens-file-input"
+                type="file"
+                accept="image/*"
+                onchange="handleLensFileUpload(event)"
+                class="sr-only"
+              />
+            </div>
+          </div>
+
+          <!-- Live Camera Stream Container (Hidden until opened) -->
+          <div id="lens-camera-panel" class="hidden p-3 sm:p-4 rounded-2xl bg-cream border border-sage-200 space-y-3">
+            <div class="relative rounded-2xl overflow-hidden bg-ink w-full max-w-md mx-auto aspect-video sm:aspect-[4/3] flex items-center justify-center">
+              <video id="lens-video-stream" autoplay playsinline muted class="w-full h-full object-cover"></video>
+            </div>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5">
+              <button
+                type="button"
+                onclick="captureLensPhoto()"
+                class="min-h-[48px] inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold bg-sage-500 hover:bg-sage-600 text-white shadow-sm transition active:scale-95"
+              >
+                <span>⭕ Snap Photo</span>
+              </button>
+              <button
+                type="button"
+                onclick="stopLensCamera()"
+                class="min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-ink-muted hover:bg-cream-subtle border border-sage-200 transition"
+              >
+                Close Camera
+              </button>
+            </div>
+          </div>
+
+          <canvas id="lens-capture-canvas" class="hidden"></canvas>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start min-w-0">
+            <!-- Left Column: Image Preview + Scan Controls -->
+            <form onsubmit="runLensVisionScan(event)" class="lg:col-span-6 space-y-3.5 min-w-0">
+              <!-- Conditional Preview Box: Only shows image when an image is captured/uploaded -->
+              <div id="lens-preview-empty" class="p-5 sm:p-6 rounded-2xl bg-cream border border-dashed border-sage-300 text-center space-y-1.5">
+                <p class="text-2xl">🔍</p>
+                <p class="text-xs sm:text-sm font-semibold text-ink">No photo selected yet</p>
+                <p class="text-xs text-ink-muted">Click <strong>Open Camera</strong> or <strong>Upload Photo</strong> to preview and scan an image.</p>
+              </div>
+
+              <div id="lens-preview-active" class="hidden p-3 rounded-2xl bg-cream border border-sage-200 space-y-2.5">
+                <div class="relative rounded-2xl overflow-hidden bg-white border border-sage-200 max-h-64 sm:max-h-72 flex items-center justify-center">
+                  <img id="lens-preview-img" alt="Selected photo preview for PawPulse Lens Vision Scan" class="max-h-64 sm:max-h-72 w-full object-contain" />
+                </div>
+                <div class="flex items-center justify-between gap-2 text-xs text-ink-muted">
+                  <span id="lens-image-meta" class="truncate font-medium wrap-anywhere-safe"></span>
+                  <button type="button" onclick="clearLensImage()" class="min-h-[36px] px-2 text-terracotta-600 hover:underline font-semibold shrink-0">
+                    Remove Photo
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="lens-scan-category" class="block text-xs font-semibold text-ink-muted mb-1">Scan Category</label>
+                  <select id="lens-scan-category" class="w-full min-h-[44px] px-3 py-2 rounded-xl text-xs sm:text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400">
+                    <option value="Food & Treat Label">Food &amp; Treat Label</option>
+                    <option value="Medication / Vaccine Label">Medication or Vaccine Label</option>
+                    <option value="Coat, Skin, Ear or Eye">Coat, Skin, Ear or Eye Check</option>
+                    <option value="Habitat, Tank or Litter">Habitat, Tank or Litter / Stool</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="lens-context-input" class="block text-xs font-semibold text-ink-muted mb-1">Extra Context (optional)</label>
+                  <input
+                    id="lens-context-input"
+                    type="text"
+                    placeholder="e.g., New treat bag, itchy ear, tank temp 79°F"
+                    class="w-full min-h-[44px] px-3 py-2 rounded-xl text-xs sm:text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                class="w-full min-h-[48px] py-2.5 px-4 rounded-xl text-sm font-semibold bg-sage-500 hover:bg-sage-600 text-white shadow-sm transition active:scale-95"
+              >
+                ✨ Run Lens Vision Scan
+              </button>
+            </form>
+
+            <!-- Right Column: Structured Vision Analysis Result -->
+            <div class="lg:col-span-6 p-4 sm:p-5 rounded-2xl bg-cream border border-sage-200/80 space-y-3 min-h-[220px] flex flex-col justify-between min-w-0">
+              <div id="lens-result-box" class="text-xs sm:text-sm space-y-2.5 wrap-anywhere-safe">
+                <p class="text-ink-muted italic">
+                  Upload or snap a photo, select a scan category, and run Lens Vision Scan to get observations, species/allergy considerations, and next steps.
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-3 border-t border-sage-200/70">
+                <button
+                  type="button"
+                  onclick="saveLensScanToQuickLog()"
+                  class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-sage-100 text-sage-700 border border-sage-200 transition active:scale-95"
+                >
+                  ⚡ Save to Quick Logs
+                </button>
+                <button
+                  type="button"
+                  onclick="saveLensScanToVetNotes()"
+                  class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold bg-sage-500 hover:bg-sage-600 text-white transition active:scale-95"
+                >
+                  🩺 Save to Vet Notes
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-6xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-5 border-t border-sage-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-ink-muted no-print min-w-0">
+    <span id="footer-account-summary" class="truncate wrap-anywhere-safe">PawPulse • Isolated Local Browser Email Accounts</span>
+    <div class="flex items-center gap-4 shrink-0">
+      <button type="button" onclick="openAccountModal()" class="min-h-[36px] inline-flex items-center text-sage-700 hover:text-sage-800 font-medium underline underline-offset-2">
+        Switch Account
+      </button>
+      <button type="button" onclick="resetCurrentAccountData()" class="min-h-[36px] inline-flex items-center text-ink-light hover:text-terracotta-600 underline underline-offset-2">
+        Reset Active Account
+      </button>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: LOCAL EMAIL-PROFILE ACCOUNTS -->
+  <div id="account-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-ink/45 backdrop-blur-xs p-0 sm:p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-5 sm:p-6 border border-sage-200 shadow-float space-y-4 sm:space-y-5 max-h-[90vh] overflow-y-auto mobile-modal-scroll">
+      <div class="sticky top-0 bg-white/95 backdrop-blur-xs pb-2 z-10 flex items-center justify-between border-b border-sage-100">
+        <div class="min-w-0">
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sage-100 text-sage-700 border border-sage-200">
+            pawpulse_account_bucket_v1::
+          </span>
+          <h3 id="account-modal-title" class="font-display font-bold text-lg text-ink mt-1">Email Accounts &amp; Profiles</h3>
+        </div>
+        <button type="button" onclick="closeAccountModal()" class="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl hover:bg-cream-subtle text-ink-muted" aria-label="Close modal">✕</button>
+      </div>
+
+      <p class="text-xs text-ink-muted leading-relaxed bg-cream p-3.5 rounded-2xl border border-sage-200/80">
+        Create or switch between local email accounts in this browser. Each email address has its own isolated data bucket so pets, quick logs, vaccine records, trends, and AI settings stay separated.
+      </p>
+
+      <form onsubmit="handleEmailAccountSubmit(event)" class="space-y-3">
+        <div>
+          <label for="account-email-input" class="block text-xs font-semibold text-ink-muted mb-1">Email Address *</label>
+          <input
+            id="account-email-input"
+            type="email"
+            inputmode="email"
+            autocomplete="email"
+            required
+            placeholder="e.g., caregiver@example.com"
+            class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400 text-ink placeholder:text-ink-light"
+          />
+        </div>
+        <div>
+          <label for="account-display-name-input" class="block text-xs font-semibold text-ink-muted mb-1">Profile / Caregiver Name (optional)</label>
+          <input
+            id="account-display-name-input"
+            type="text"
+            autocomplete="name"
+            placeholder="e.g., Alex, Sam, Family Clinic"
+            class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400 text-ink placeholder:text-ink-light"
+          />
+        </div>
+
+        <div class="flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2 pt-2">
+          <button
+            type="button"
+            onclick="signOutEmailAccount()"
+            class="min-h-[44px] sm:mr-auto px-3.5 py-2 rounded-xl text-xs font-semibold text-terracotta-600 hover:bg-terracotta-100/70 transition"
+          >
+            Sign Out (Guest)
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeAccountModal()" class="flex-1 sm:flex-initial min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold text-ink-muted hover:bg-cream-subtle transition">
+              Cancel
+            </button>
+            <button type="submit" class="flex-1 sm:flex-initial min-h-[44px] px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sage-500 hover:bg-sage-600 text-white shadow-sm transition active:scale-95">
+              Save &amp; Use Email
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <div class="space-y-2 pt-3 border-t border-sage-100">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-ink-muted">Saved Browser Accounts</span>
+          <span id="saved-accounts-count" class="text-[11px] text-ink-light"></span>
+        </div>
+        <div id="saved-accounts-list" class="space-y-2 max-h-48 overflow-y-auto mobile-modal-scroll pr-0.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ADD / EDIT PET PROFILE -->
+  <div id="pet-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-ink/45 backdrop-blur-xs p-0 sm:p-4 no-print" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-5 sm:p-6 border border-sage-200 shadow-float space-y-4 max-h-[90vh] overflow-y-auto mobile-modal-scroll">
+      <div class="sticky top-0 bg-white/95 backdrop-blur-xs pb-2 z-10 flex items-center justify-between border-b border-sage-100">
+        <h3 id="pet-modal-title" class="font-display font-bold text-lg text-ink">Add New Pet</h3>
+        <button type="button" onclick="closePetModal()" class="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl hover:bg-cream-subtle text-ink-muted">✕</button>
+      </div>
               </div>
 
               <div>
@@ -1062,18 +1370,18 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-3">
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
           <div>
             <label for="pet-age" class="block text-xs font-semibold text-ink-muted mb-1">Age (yrs) *</label>
-            <input id="pet-age" type="number" step="0.1" min="0" required value="1.0" class="w-full px-3 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400" />
+            <input id="pet-age" type="number" inputmode="decimal" step="0.1" min="0" required value="1.0" class="w-full min-h-[44px] px-3 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400" />
           </div>
           <div>
             <label for="pet-weight" class="block text-xs font-semibold text-ink-muted mb-1">Weight *</label>
-            <input id="pet-weight" type="number" step="0.01" min="0.01" required placeholder="e.g., 12.4 or 180" class="w-full px-3 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400" />
+            <input id="pet-weight" type="number" inputmode="decimal" step="0.01" min="0.01" required placeholder="e.g., 12.4" class="w-full min-h-[44px] px-3 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400" />
           </div>
           <div>
             <label for="pet-weight-unit" class="block text-xs font-semibold text-ink-muted mb-1">Unit</label>
-            <select id="pet-weight-unit" class="w-full px-2.5 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400">
+            <select id="pet-weight-unit" class="w-full min-h-[44px] px-2.5 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400">
               <option value="kg">kg</option>
               <option value="lbs">lbs</option>
               <option value="g">g</option>
@@ -1092,13 +1400,13 @@
           </div>
         </div>
 
-        <div class="flex items-center justify-between gap-2 pt-3 border-t border-sage-100">
-          <button id="btn-delete-pet" type="button" onclick="handleDeleteCurrentPet()" class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold text-terracotta-600 hover:bg-terracotta-100/70 transition">
+        <div class="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-sage-100">
+          <button id="btn-delete-pet" type="button" onclick="handleDeleteCurrentPet()" class="hidden min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold text-terracotta-600 hover:bg-terracotta-100/70 transition">
             Delete Pet
           </button>
-          <div class="flex items-center gap-2 ml-auto">
-            <button type="button" onclick="closePetModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-ink-muted hover:bg-cream-subtle">Cancel</button>
-            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-sage-500 hover:bg-sage-600 text-white shadow-sm">Save Pet</button>
+          <div class="flex items-center gap-2 sm:ml-auto">
+            <button type="button" onclick="closePetModal()" class="flex-1 sm:flex-initial min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold text-ink-muted hover:bg-cream-subtle">Cancel</button>
+            <button type="submit" class="flex-1 sm:flex-initial min-h-[44px] px-5 py-2 rounded-xl text-sm font-semibold bg-sage-500 hover:bg-sage-600 text-white shadow-sm">Save Pet</button>
           </div>
         </div>
       </form>
@@ -1106,33 +1414,33 @@
   </div>
 
   <!-- MODAL 3: VET SUMMARY EXPORT MODAL -->
-  <div id="vet-export-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/45 backdrop-blur-xs p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="vet-export-modal-title">
-    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 border border-sage-200 shadow-float space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
+  <div id="vet-export-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-ink/45 backdrop-blur-xs p-0 sm:p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="vet-export-modal-title">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-2xl w-full p-5 sm:p-6 border border-sage-200 shadow-float space-y-4 max-h-[90vh] overflow-y-auto mobile-modal-scroll">
+      <div class="sticky top-0 bg-white/95 backdrop-blur-xs pb-2 z-10 flex items-center justify-between border-b border-sage-100">
         <div>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sage-100 text-sage-700 border border-sage-200">
             Clinic Handout Export
           </span>
           <h3 id="vet-export-modal-title" class="font-display font-bold text-lg text-ink mt-1">Vet Summary Export</h3>
         </div>
-        <button type="button" onclick="closeVetExportModal()" class="p-1.5 rounded-xl hover:bg-cream-subtle text-ink-muted" aria-label="Close modal">✕</button>
+        <button type="button" onclick="closeVetExportModal()" class="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl hover:bg-cream-subtle text-ink-muted" aria-label="Close modal">✕</button>
       </div>
 
       <textarea
         id="vet-export-textarea"
-        rows="12"
+        rows="11"
         readonly
-        class="w-full p-3.5 rounded-2xl text-xs font-mono bg-cream border border-sage-200 text-ink focus:outline-none"
+        class="w-full p-3.5 rounded-2xl text-xs font-mono bg-cream border border-sage-200 text-ink focus:outline-none wrap-anywhere-safe"
       ></textarea>
 
-      <div class="flex flex-wrap items-center justify-end gap-2">
-        <button type="button" onclick="copyVetSummaryText()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream hover:bg-cream-subtle text-ink border border-sage-200 transition">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button type="button" onclick="copyVetSummaryText()" class="min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream hover:bg-cream-subtle text-ink border border-sage-200 transition">
           📄 Copy Text
         </button>
-        <button type="button" onclick="exportJsonBackup()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream hover:bg-cream-subtle text-ink border border-sage-200 transition">
+        <button type="button" onclick="exportJsonBackup()" class="min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream hover:bg-cream-subtle text-ink border border-sage-200 transition">
           💾 Download JSON
         </button>
-        <button type="button" onclick="closeVetExportModal(); window.print();" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sage-500 hover:bg-sage-600 text-white shadow-sm transition">
+        <button type="button" onclick="closeVetExportModal(); window.print();" class="min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sage-500 hover:bg-sage-600 text-white shadow-sm transition">
           🖨️ Print / PDF
         </button>
       </div>
@@ -1772,43 +2080,46 @@
       const allergiesList = (pet.allergies || []).filter(a => (typeof a === 'string' ? a : a.allergen) !== 'None known');
 
       hero.innerHTML = `
-        <div class="flex items-center gap-4">
-          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-sage-100 border border-sage-200 flex items-center justify-center text-3xl sm:text-4xl shrink-0 shadow-inner">
+        <div class="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0">
+          <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-3xl bg-sage-100 border border-sage-200 flex items-center justify-center text-3xl sm:text-4xl shrink-0 shadow-inner">
             ${escapeHtml(pet.avatar)}
           </div>
-          <div class="space-y-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <h1 class="font-display font-extrabold text-xl sm:text-2xl text-ink">${escapeHtml(pet.name)}</h1>
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sage-100 text-sage-700">${escapeHtml(pet.species)}</span>
+          <div class="space-y-1 min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <h1 class="font-display font-extrabold text-xl sm:text-2xl text-ink truncate">${escapeHtml(pet.name)}</h1>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sage-100 text-sage-700 shrink-0">${escapeHtml(pet.species)}</span>
               ${overdueCount > 0 ? `
-                <button type="button" onclick="switchTab('health-vault')" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-terracotta-100 text-terracotta-600 transition">
+                <button type="button" onclick="switchTab('health-vault')" class="min-h-[28px] px-2.5 py-0.5 rounded-full text-xs font-semibold bg-terracotta-100 text-terracotta-600 transition shrink-0">
                   ${overdueCount} Vaccine Overdue
                 </button>
               ` : ''}
               ${allergiesList.length > 0 ? `
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amberwarm-100 text-amberwarm-600">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amberwarm-100 text-amberwarm-600 shrink-0">
                   ${allergiesList.length} ${allergiesList.length === 1 ? 'Allergy' : 'Allergies'}
                 </span>
               ` : ''}
             </div>
-            <p class="text-xs sm:text-sm text-ink-muted font-medium">
+            <p class="text-xs sm:text-sm text-ink-muted font-medium wrap-anywhere-safe">
               ${escapeHtml(pet.breed)} • <span class="text-ink font-semibold">${escapeHtml(pet.age)} yrs</span>${pet.dob ? ` (DOB ${escapeHtml(pet.dob)})` : ''} • <span class="text-ink font-semibold">${escapeHtml(pet.weightKg)} ${escapeHtml(unit)}</span>
             </p>
-            <p class="text-xs text-ink-light">
+            <p class="text-xs text-ink-light wrap-anywhere-safe">
               ID / Band / Tank: <span class="font-mono text-ink-muted">${escapeHtml(pet.microchipId || 'Not recorded')}</span>
             </p>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5 pt-2 lg:pt-0 border-t lg:border-t-0 border-sage-100">
-          <button type="button" onclick="openPetModal('${pet.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream hover:bg-cream-subtle text-ink border border-sage-200 transition active:scale-95">
-            <span>✏️ Edit Profile</span>
+        <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2 pt-3 lg:pt-0 border-t lg:border-t-0 border-sage-100 shrink-0">
+          <button type="button" onclick="openPetModal('${pet.id}')" class="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream hover:bg-cream-subtle text-ink border border-sage-200 transition active:scale-95">
+            <span>✏️</span>
+            <span class="truncate">Edit</span>
           </button>
-          <button type="button" onclick="openLensScanSection()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream hover:bg-sage-100 text-sage-700 border border-sage-200 transition active:scale-95">
-            <span>📸 Lens Scan</span>
+          <button type="button" onclick="openLensScanSection()" class="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream hover:bg-sage-100 text-sage-700 border border-sage-200 transition active:scale-95">
+            <span>📸</span>
+            <span class="truncate">Lens Scan</span>
           </button>
-          <button type="button" onclick="switchTab('ai-lab')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sage-100 hover:bg-sage-200/80 text-sage-700 border border-sage-200 transition active:scale-95">
-            <span>✨ AI Care Lab</span>
+          <button type="button" onclick="switchTab('ai-lab')" class="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sage-100 hover:bg-sage-200/80 text-sage-700 border border-sage-200 transition active:scale-95">
+            <span>✨</span>
+            <span class="truncate">AI Lab</span>
           </button>
         </div>
       `;
@@ -1907,15 +2218,15 @@
           <button
             type="button"
             onclick="addQuickLog('${escapeHtml(act.key)}', '${escapeHtml(act.icon)}', '${escapeHtml(act.defaultNote)}')"
-            class="group flex flex-col items-center justify-center p-4 rounded-2xl ${
+            class="group min-h-[84px] sm:min-h-[96px] flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl ${
               act.isMed
                 ? 'bg-terracotta-100/70 hover:bg-terracotta-100 border border-terracotta-500/25'
                 : 'bg-sage-100/80 hover:bg-sage-100 border border-sage-200'
-            } transition active:scale-95 text-center shadow-sm"
+            } transition active:scale-95 text-center shadow-sm min-w-0"
           >
-            <span class="text-2xl mb-1.5 group-hover:scale-110 transition-transform">${escapeHtml(act.icon)}</span>
-            <span class="font-semibold text-sm text-ink">${escapeHtml(act.label)}</span>
-            <span class="text-[11px] ${act.isMed ? 'text-terracotta-600 font-medium' : 'text-ink-muted'} mt-0.5">${escapeHtml(act.sub)}</span>
+            <span class="text-2xl mb-1 group-hover:scale-110 transition-transform">${escapeHtml(act.icon)}</span>
+            <span class="font-semibold text-xs sm:text-sm text-ink leading-snug">${escapeHtml(act.label)}</span>
+            <span class="text-[11px] ${act.isMed ? 'text-terracotta-600 font-medium' : 'text-ink-muted'} mt-0.5 line-clamp-1">${escapeHtml(act.sub)}</span>
           </button>
         `).join('');
       }
@@ -1980,23 +2291,23 @@
       }
 
       feedList.innerHTML = filtered.map(log => `
-        <div class="animate-pop flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-cream/80 hover:bg-sage-100/60 border border-sage-200/70 transition">
-          <div class="flex items-center gap-3 min-w-0">
+        <div class="animate-pop flex items-start sm:items-center justify-between gap-2.5 sm:gap-3 p-3 sm:p-3.5 rounded-2xl bg-cream/80 hover:bg-sage-100/60 border border-sage-200/70 transition min-w-0">
+          <div class="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
             <div class="w-10 h-10 rounded-2xl bg-white border border-sage-200 flex items-center justify-center text-lg shrink-0">
               ${escapeHtml(log.icon || '🐾')}
             </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-xs font-bold uppercase tracking-wider text-sage-700">${escapeHtml(log.category)}</span>
                 <span class="text-[11px] text-ink-light">• ${escapeHtml(formatRelativeTime(log.timestamp))}</span>
               </div>
-              <p class="text-sm font-medium text-ink truncate">${escapeHtml(log.summary)}</p>
+              <p class="text-sm font-medium text-ink wrap-anywhere-safe">${escapeHtml(log.summary)}</p>
             </div>
           </div>
           <button
             type="button"
             onclick="deleteLogEntry('${log.id}')"
-            class="shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-medium text-ink-muted hover:text-terracotta-600 hover:bg-terracotta-100/70 transition"
+            class="min-h-[40px] shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-medium text-ink-muted hover:text-terracotta-600 hover:bg-terracotta-100/70 transition"
             title="Delete log entry"
           >
             Delete
@@ -2082,43 +2393,43 @@
           vacList.innerHTML = vaccines.map(v => {
             const st = getVaccineStatus(v.dueDate);
             return `
-              <div class="animate-pop p-4 rounded-2xl bg-cream border border-sage-200/80 space-y-2.5">
-                <div class="flex flex-wrap items-start justify-between gap-2">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="font-display font-bold text-base text-ink">${escapeHtml(v.name)}</span>
+              <div class="animate-pop p-3.5 sm:p-4 rounded-2xl bg-cream border border-sage-200/80 space-y-2.5 min-w-0">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
+                    <span class="font-display font-bold text-base text-ink wrap-anywhere-safe">${escapeHtml(v.name)}</span>
                     ${v.dose ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sage-100 text-sage-800 border border-sage-200">${escapeHtml(v.dose)}</span>` : ''}
                     <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${st.badgeClass}">${escapeHtml(st.label)}</span>
                   </div>
-                  <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="applyOneYearBooster('${v.id}')" class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-white hover:bg-sage-100 text-sage-700 border border-sage-200 transition">
+                  <div class="flex items-center gap-1.5 self-end sm:self-auto shrink-0">
+                    <button type="button" onclick="applyOneYearBooster('${v.id}')" class="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-sage-100 text-sage-700 border border-sage-200 transition active:scale-95">
                       +1 Yr Booster
                     </button>
-                    <button type="button" onclick="deleteVaccineRecord('${v.id}')" class="px-2.5 py-1 rounded-xl text-xs font-semibold text-ink-light hover:text-terracotta-600 hover:bg-terracotta-100/70 transition" title="Delete vaccine">
+                    <button type="button" onclick="deleteVaccineRecord('${v.id}')" class="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-xs font-semibold text-ink-light hover:text-terracotta-600 hover:bg-terracotta-100/70 transition" title="Delete vaccine">
                       ✕
                     </button>
                   </div>
                 </div>
 
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                  <div class="p-2 rounded-xl bg-white border border-sage-200/70">
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <div class="p-2.5 rounded-xl bg-white border border-sage-200/70 min-w-0">
                     <span class="block text-[10px] uppercase tracking-wider text-ink-light">Given Age</span>
-                    <span class="font-semibold text-ink">${escapeHtml(v.givenAge || '—')}</span>
+                    <span class="font-semibold text-ink wrap-anywhere-safe">${escapeHtml(v.givenAge || '—')}</span>
                   </div>
-                  <div class="p-2 rounded-xl bg-white border border-sage-200/70">
+                  <div class="p-2.5 rounded-xl bg-white border border-sage-200/70 min-w-0">
                     <span class="block text-[10px] uppercase tracking-wider text-ink-light">Administered</span>
                     <span class="font-semibold text-ink">${escapeHtml(v.givenDate || '—')}</span>
                   </div>
-                  <div class="p-2 rounded-xl bg-white border border-sage-200/70">
+                  <div class="p-2.5 rounded-xl bg-white border border-sage-200/70 min-w-0">
                     <span class="block text-[10px] uppercase tracking-wider text-ink-light">Booster Due</span>
                     <span class="font-semibold text-ink">${escapeHtml(v.dueDate)}</span>
                   </div>
-                  <div class="p-2 rounded-xl bg-white border border-sage-200/70">
+                  <div class="p-2.5 rounded-xl bg-white border border-sage-200/70 min-w-0">
                     <span class="block text-[10px] uppercase tracking-wider text-ink-light">Batch / Lot</span>
-                    <span class="font-mono font-semibold text-ink">${escapeHtml(v.lotNumber || '—')}</span>
+                    <span class="font-mono font-semibold text-ink wrap-anywhere-safe">${escapeHtml(v.lotNumber || '—')}</span>
                   </div>
                 </div>
 
-                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs text-ink-muted wrap-anywhere-safe">
                   <span>🏥 <strong class="text-ink font-medium">${escapeHtml(v.clinic || 'Clinic not set')}</strong></span>
                   ${v.notes ? `<span class="italic">“${escapeHtml(v.notes)}”</span>` : ''}
                 </div>
