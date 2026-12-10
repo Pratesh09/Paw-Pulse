@@ -1,0 +1,2532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PawPulse — Pet Health & Wellness Tracker</title>
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans for clean, friendly legibility -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              DEFAULT: '#FAF8F4',
+              card: '#FFFFFF',
+              subtle: '#F2EFE9',
+            },
+            sage: {
+              50: '#F4F8F6',
+              100: '#EBF3EE',
+              200: '#D3E5DA',
+              300: '#AED0BC',
+              400: '#7FB497',
+              500: '#5A8F73',
+              600: '#45735B',
+              700: '#385C49',
+              800: '#2F4B3D',
+            },
+            terracotta: {
+              100: '#FDECE6',
+              500: '#D97252',
+              600: '#B8583B',
+            },
+            amberwarm: {
+              100: '#FEF5E4',
+              600: '#C27D1A',
+            },
+            ink: {
+              DEFAULT: '#1E2D24',
+              muted: '#5A6B61',
+              light: '#84948B',
+            }
+          },
+          boxShadow: {
+            soft: '0 4px 20px -2px rgba(30, 45, 36, 0.05), 0 1px 4px -1px rgba(30, 45, 36, 0.03)',
+            card: '0 2px 12px -2px rgba(47, 75, 61, 0.06)',
+            float: '0 10px 25px -5px rgba(47, 75, 61, 0.14)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base styling & smooth transitions */
+    body {
+      background-color: #FAF8F4;
+      color: #1E2D24;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF8F4;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D3E5DA;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #AED0BC;
+    }
+
+    /* Quick log tap feedback animation */
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0.5; }
+      70% { transform: scale(1.02); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Print / Vet Summary Export Styling */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #111827 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only-block {
+        display: block !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #D1D5DB !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sage-200 selection:text-sage-800">
+
+  <!-- Toast / Status Notification Banner (replaces alert()) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0 no-print" aria-live="polite"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur-md border-b border-sage-200/80 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-sage-500 text-white flex items-center justify-center shadow-card">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 13.5c-2.6 0-4.8 1.6-5.5 3.8-.3 1 .4 2.2 1.5 2.2h8c1.1 0 1.8-1.2 1.5-2.2-.7-2.2-2.9-3.8-5.5-3.8zM7.5 11.5c1.1 0 2-1.1 2-2.5S8.6 6.5 7.5 6.5s-2 1.1-2 2.5.9 2.5 2 2.5zm4.5-1c1.2 0 2.2-1.2 2.2-2.7S13.2 5.1 12 5.1s-2.2 1.2-2.2 2.7.9 2.7 2.2 2.7zm4.5 1c1.1 0 2-1.1 2-2.5s-.9-2.5-2-2.5-2 1.1-2 2.5.9 2.5 2 2.5z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-display font-extrabold text-lg tracking-tight text-ink">PawPulse</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sage-100 text-sage-700 border border-sage-200">
+              All-Species MVP
+            </span>
+          </div>
+          <p class="text-xs text-ink-muted hidden sm:block">Multi-Species Wellness Companion</p>
+        </div>
+      </div>
+
+      <!-- Pet Switcher Pills + Add Pet Button -->
+      <div class="flex items-center gap-2 overflow-x-auto py-1 max-w-[62vw] sm:max-w-none">
+        <span id="cloud-sync-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-sage-50 text-sage-700 border border-sage-200/80 shrink-0" title="Automatic Cloud Sync Status">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span>Connecting...</span>
+        </span>
+        <div id="pet-switcher" class="flex items-center gap-1.5" role="tablist" aria-label="Select Pet"></div>
+        <button
+          id="btn-add-pet"
+          type="button"
+          onclick="openPetModal(null)"
+          class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-sage-50 text-sage-700 border border-sage-200 shadow-sm transition active:scale-95"
+          title="Add a new pet profile"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span class="hidden md:inline">Add Pet</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- EMPTY ONBOARDING STATE (Shown when 0 pets exist) -->
+    <section id="empty-onboarding-state" class="hidden bg-white rounded-3xl p-8 sm:p-12 border border-sage-200/80 shadow-soft text-center max-w-2xl mx-auto my-6 space-y-6 animate-pop">
+      <div class="w-20 h-20 rounded-3xl bg-sage-100 border border-sage-200 flex items-center justify-center text-4xl mx-auto shadow-inner">
+        🐾
+      </div>
+      <div class="space-y-2">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sage-50 text-sage-700 border border-sage-200">
+          Welcome to PawPulse
+        </span>
+        <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-ink">Start Your Pet’s Wellness Sanctuary</h1>
+        <p class="text-sm sm:text-base text-ink-muted max-w-lg mx-auto leading-relaxed">
+          No pets added yet. Create your first profile for a dog, cat, bird, rabbit, reptile, fish tank, or exotic companion to unlock 5-second care logs, vaccine tracking, and vet-ready summaries.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-2 text-xl py-1" aria-hidden="true">
+        <span class="px-3 py-1.5 rounded-2xl bg-cream border border-sage-200/70" title="Dogs">🐕</span>
+        <span class="px-3 py-1.5 rounded-2xl bg-cream border border-sage-200/70" title="Cats">🐈</span>
+        <span class="px-3 py-1.5 rounded-2xl bg-cream border border-sage-200/70" title="Birds">🦜</span>
+        <span class="px-3 py-1.5 rounded-2xl bg-cream border border-sage-200/70" title="Rabbits">🐇</span>
+        <span class="px-3 py-1.5 rounded-2xl bg-cream border border-sage-200/70" title="Small Mammals">🐹</span>
+        <span class="px-3 py-1.5 rounded-2xl bg-cream border border-sage-200/70" title="Reptiles">🐢</span>
+        <span class="px-3 py-1.5 rounded-2xl bg-cream border border-sage-200/70" title="Fish & Aquatics">🐠</span>
+        <span class="px-3 py-1.5 rounded-2xl bg-cream border border-sage-200/70" title="Ferrets & Exotics">🦦</span>
+      </div>
+
+      <div class="pt-2">
+        <button
+          type="button"
+          onclick="openPetModal(null)"
+          class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl text-base font-bold bg-sage-500 hover:bg-sage-600 text-white shadow-card transition active:scale-95"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span>Add Your First Pet</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ACTIVE WORKSPACE WRAPPER (Shown when >= 1 pet exists) -->
+    <div id="active-workspace" class="space-y-6">
+
+      <!-- Active Pet Hero Summary Strip -->
+      <section id="pet-hero-card" class="bg-white rounded-3xl p-4 sm:p-6 border border-sage-200/80 shadow-soft flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 no-print"></section>
+
+      <!-- Primary Navigation Tabs -->
+      <nav class="flex items-center gap-2 overflow-x-auto pb-1 no-print" aria-label="Tracker Sections">
+        <button
+          type="button"
+          data-tab="quick-log"
+          onclick="switchTab('quick-log')"
+          class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-semibold transition whitespace-nowrap"
+        >
+          <span>⚡</span>
+          <span>Quick Logs</span>
+        </button>
+        <button
+          type="button"
+          data-tab="health-vault"
+          onclick="switchTab('health-vault')"
+          class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-semibold transition whitespace-nowrap"
+        >
+          <span>🩺</span>
+          <span>Health & Vaccine Vault</span>
+        </button>
+        <button
+          type="button"
+          data-tab="trends"
+          onclick="switchTab('trends')"
+          class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-semibold transition whitespace-nowrap"
+        >
+          <span>📈</span>
+          <span>Health Trends</span>
+        </button>
+        <button
+          type="button"
+          data-tab="vet-report"
+          onclick="switchTab('vet-report')"
+          class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-semibold transition whitespace-nowrap"
+        >
+          <span>📋</span>
+          <span>Vet Summary Export</span>
+        </button>
+        <button
+          type="button"
+          data-tab="ai-lab"
+          onclick="switchTab('ai-lab')"
+          class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-semibold transition whitespace-nowrap"
+        >
+          <span>✨</span>
+          <span>AI Care Lab</span>
+        </button>
+      </nav>
+
+      <!-- TAB 1: 5-SECOND QUICK LOGS -->
+      <section id="panel-quick-log" class="tab-panel space-y-6 no-print">
+        <!-- Quick Action Grid -->
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sage-200/80 shadow-soft">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="font-display font-bold text-lg sm:text-xl text-ink">5-Second Quick Logs</h2>
+              <p class="text-xs sm:text-sm text-ink-muted">Tap any care action to record an instant timestamped entry for <span class="active-pet-name font-semibold text-sage-700"></span>.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input
+                id="quick-note-input"
+                type="text"
+                placeholder="Optional note (e.g., portion, habitat temp, behavior)..."
+                class="w-full sm:w-72 px-3.5 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400 text-ink placeholder:text-ink-light"
+              />
+            </div>
+          </div>
+
+          <!-- Species-Tailored 6 One-Tap Buttons -->
+          <div id="quick-log-buttons-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+        </div>
+
+        <!-- Today's Snapshot + Live Activity Feed -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-sage-200/80 shadow-soft space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display font-bold text-base sm:text-lg text-ink">Today’s Care Snapshot</h3>
+              <span id="today-date-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-sage-100 text-sage-700"></span>
+            </div>
+            <div id="today-counters-grid" class="grid grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border border-sage-200/80 shadow-soft space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-display font-bold text-base sm:text-lg text-ink">Live Care Timeline</h3>
+              <div id="log-filter-pills" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div id="logs-feed-list" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: HEALTH & VACCINE VAULT (COMPREHENSIVE DIRECT TYPING FORMS + PLACEHOLDERS) -->
+      <section id="panel-health-vault" class="tab-panel hidden space-y-6 no-print">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left 7 Columns: Immunization & Vaccine Vault -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sage-200/80 shadow-soft space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="font-display font-bold text-lg sm:text-xl text-ink">💉 Immunization & Vaccine Vault</h2>
+                  <p id="vaccine-summary-counts" class="text-xs text-ink-muted mt-0.5"></p>
+                </div>
+                <button
+                  type="button"
+                  onclick="toggleVaultSectionForm('vaccine-inline-form')"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-sage-500 hover:bg-sage-600 text-white shadow-sm transition active:scale-95"
+                >
+                  <span>+ Type New Vaccine</span>
+                </button>
+              </div>
+
+              <!-- Direct Inline Form for Typing Custom Vaccines -->
+              <form id="vaccine-inline-form" onsubmit="handleSaveVaccineInline(event)" class="p-4 sm:p-5 rounded-2xl bg-cream border border-sage-200 space-y-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-sage-700">Record Vaccination / Immunization</span>
+                  <div id="species-vaccine-presets" class="flex flex-wrap items-center gap-1.5"></div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-ink-muted mb-1">Vaccine Name *</label>
+                    <input
+                      id="vac-name"
+                      type="text"
+                      required
+                      placeholder="e.g., Rabies, DHPP, FVRCP, Polyomavirus, RHDV2"
+                      class="w-full px-3.5 py-2 rounded-xl text-sm bg-white border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400 text-ink placeholder:text-ink-light"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-ink-muted mb-1">Dose / Series Number *</label>
+                    <input
+                      id="vac-dose"
+                      type="text"
+                      required
+                      placeholder="e.g., Booster #1, Dose 2 of 3, Annual"
+                      class="w-full px-3.5 py-2 rounded-xl text-sm bg-white border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400 text-ink placeholder:text-ink-light"
+                    />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-ink-muted mb-1">Given Age / Life Stage *</label>
+                    <input
+                      id="vac-given-age"
+                      type="text"
+                      required
+                      placeholder="e.g., 16 weeks, 1 yr 2 mos, Adult"
+                      class="w-full px-3.5 py-2 rounded-xl text-sm bg-white border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400 text-ink placeholder:text-ink-light"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-ink-muted mb-1">Date Administered *</label>
+                    <input
+                      id="vac-given-date"
+                      type="date"
+                      required
+                      class="w-full px-3.5 py-2 rounded-xl text-sm bg-white border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400 text-ink"
+                    />
+                    <span class="block text-[10px] text-ink-light mt-0.5">Date shot was given</span>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-ink-muted mb-1">Next Booster Due Date *</label>
+                    <input
+                      id="vac-due-date"
+                      type="date"
+                      required
+                      class="w-full px-3.5 py-2 rounded-xl text-sm bg-white border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400 text-ink"
+                    />
+                    <span class="block text-[10px] text-ink-light mt-0.5">Auto-calculates status badge</span>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-ink-muted mb-1">Batch / Lot Number</label>
+                    <input
+                      id="vac-lot"
+                      type="text"
+                      placeholder="e.g., LOT-8942A (optional)"
+                      class="w-full px-3.5 py-2 rounded-xl text-sm bg-white border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400 text-ink placeholder:text-ink-light"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-ink-muted mb-1">Administered By / Vet Clinic</label>
+                    <input
+                      id="vac-clinic"
+                      type="text"
+                      placeholder="e.g., Dr. Patel — Happy Paws Vet Clinic"
+                      class="w-full px-3.5 py-2 rounded-xl text-sm bg-white border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400 text-ink placeholder:text-ink-light"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-ink-muted mb-1">Clinical Notes / Side Effects / Site</label>
+                  <input
+                    id="vac-notes"
+                    type="text"
+                    placeholder="e.g., Mild sleepiness for 24h, left hind leg, tag #4412"
+                    class="w-full px-3.5 py-2 rounded-xl text-sm bg-white border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400 text-ink placeholder:text-ink-light"
+                  />
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-1">
+                  <button
+                    type="reset"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-ink-muted hover:bg-cream-subtle transition"
+                  >
+                    Clear Fields
+                  </button>
+                  <button
+                    type="submit"
+                    class="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sage-500 hover:bg-sage-600 text-white shadow-sm transition active:scale-95"
+                  >
+                    Save Vaccine Record
+                  </button>
+                </div>
+              </form>
+
+              <!-- Saved Vaccine Cards List -->
+              <div id="vaccines-list" class="space-y-3"></div>
+            </div>
+          </div>
+
+          <!-- Right 5 Columns: Prescriptions, Allergies & Vet Visit Notes -->
+          <div class="lg:col-span-5 space-y-6">
+            <!-- Prescriptions & Medications -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sage-200/80 shadow-soft space-y-3.5">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display font-bold text-base text-ink">💊 Prescriptions & Medications</h3>
+                <button
+                  type="button"
+                  onclick="toggleVaultSectionForm('rx-inline-form')"
+                  class="text-xs font-semibold text-sage-700 hover:text-sage-800 underline underline-offset-2"
+                >
+                  + Add Rx
+                </button>
+              </div>
+
+              <form id="rx-inline-form" onsubmit="handleSavePrescriptionInline(event)" class="hidden p-3.5 rounded-2xl bg-cream border border-sage-200 space-y-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input
+                    id="rx-name"
+                    type="text"
+                    required
+                    placeholder="Medication (e.g., Heartgard Plus)"
+                    class="w-full px-3 py-1.5 rounded-xl text-xs bg-white border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400"
+                  />
+                  <input
+                    id="rx-dosage"
+                    type="text"
+                    required
+                    placeholder="Dosage (e.g., 1 chew / 0.5 mL)"
+                    class="w-full px-3 py-1.5 rounded-xl text-xs bg-white border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400"
+                  />
+                </div>
+                <input
+                  id="rx-frequency"
+                  type="text"
+                  required
+                  placeholder="Frequency (e.g., Once monthly on the 1st)"
+                  class="w-full px-3 py-1.5 rounded-xl text-xs bg-white border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400"
+                />
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[10px] font-semibold text-ink-muted mb-0.5">Start Date</label>
+                    <input id="rx-start-date" type="date" class="w-full px-2.5 py-1.5 rounded-xl text-xs bg-white border border-sage-200" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-semibold text-ink-muted mb-0.5">End Date (optional)</label>
+                    <input id="rx-end-date" type="date" class="w-full px-2.5 py-1.5 rounded-xl text-xs bg-white border border-sage-200" />
+                  </div>
+                </div>
+                <input
+                  id="rx-notes"
+                  type="text"
+                  placeholder="Notes (e.g., Give with morning meal)"
+                  class="w-full px-3 py-1.5 rounded-xl text-xs bg-white border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400"
+                />
+                <div class="flex justify-end gap-2">
+                  <button type="button" onclick="toggleVaultSectionForm('rx-inline-form')" class="px-3 py-1 rounded-lg text-xs text-ink-muted">Cancel</button>
+                  <button type="submit" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-sage-500 text-white">Save Rx</button>
+                </div>
+              </form>
+
+              <div id="prescriptions-list" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Allergies & Sensitivities -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sage-200/80 shadow-soft space-y-3.5">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display font-bold text-base text-ink">⚠️ Allergies & Sensitivities</h3>
+                <button
+                  type="button"
+                  onclick="toggleVaultSectionForm('allergy-inline-form')"
+                  class="text-xs font-semibold text-sage-700 hover:text-sage-800 underline underline-offset-2"
+                >
+                  + Add Allergy
+                </button>
+              </div>
+
+              <form id="allergy-inline-form" onsubmit="handleSaveAllergyInline(event)" class="hidden p-3.5 rounded-2xl bg-cream border border-sage-200 space-y-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input
+                    id="allergy-allergen"
+                    type="text"
+                    required
+                    placeholder="Allergen (e.g., Chicken, Cedar)"
+                    class="w-full px-3 py-1.5 rounded-xl text-xs bg-white border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400"
+                  />
+                  <select id="allergy-severity" class="w-full px-3 py-1.5 rounded-xl text-xs bg-white border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400">
+                    <option value="Mild">Mild Sensitivity</option>
+                    <option value="Moderate">Moderate Reaction</option>
+                    <option value="Severe">Severe / Avoid Strictly</option>
+                  </select>
+                </div>
+                <input
+                  id="allergy-reaction"
+                  type="text"
+                  placeholder="Reaction notes (e.g., Itchy paws, sneezing)"
+                  class="w-full px-3 py-1.5 rounded-xl text-xs bg-white border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400"
+                />
+                <div class="flex justify-end gap-2">
+                  <button type="button" onclick="toggleVaultSectionForm('allergy-inline-form')" class="px-3 py-1 rounded-lg text-xs text-ink-muted">Cancel</button>
+                  <button type="submit" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-sage-500 text-white">Save Allergy</button>
+                </div>
+              </form>
+
+              <div id="allergies-list" class="space-y-2"></div>
+            </div>
+
+            <!-- Vet Visit Notes -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sage-200/80 shadow-soft space-y-3.5">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display font-bold text-base text-ink">🩺 Vet Visit Notes</h3>
+                <button
+                  type="button"
+                  onclick="toggleVaultSectionForm('vet-note-inline-form')"
+                  class="text-xs font-semibold text-sage-700 hover:text-sage-800 underline underline-offset-2"
+                >
+                  + Add Note
+                </button>
+              </div>
+
+              <form id="vet-note-inline-form" onsubmit="handleSaveVetNoteInline(event)" class="hidden p-3.5 rounded-2xl bg-cream border border-sage-200 space-y-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[10px] font-semibold text-ink-muted mb-0.5">Visit Date *</label>
+                    <input id="note-date" type="date" required class="w-full px-2.5 py-1.5 rounded-xl text-xs bg-white border border-sage-200" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-semibold text-ink-muted mb-0.5">Reason for Visit *</label>
+                    <input id="note-reason" type="text" required placeholder="e.g., Annual Checkup, Dental" class="w-full px-3 py-1.5 rounded-xl text-xs bg-white border border-sage-200" />
+                  </div>
+                </div>
+                <input
+                  id="note-clinic"
+                  type="text"
+                  placeholder="Vet / Clinic (e.g., Dr. Sharma @ City Vet)"
+                  class="w-full px-3 py-1.5 rounded-xl text-xs bg-white border border-sage-200"
+                />
+                <textarea
+                  id="note-summary"
+                  rows="2"
+                  required
+                  placeholder="Clinical summary & follow-up instructions..."
+                  class="w-full px-3 py-1.5 rounded-xl text-xs bg-white border border-sage-200"
+                ></textarea>
+                <div class="flex justify-end gap-2">
+                  <button type="button" onclick="toggleVaultSectionForm('vet-note-inline-form')" class="px-3 py-1 rounded-lg text-xs text-ink-muted">Cancel</button>
+                  <button type="submit" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-sage-500 text-white">Save Note</button>
+                </div>
+              </form>
+
+              <div id="vet-notes-list" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: HEALTH TRENDS -->
+      <section id="panel-trends" class="tab-panel hidden space-y-6 no-print">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 bg-white rounded-3xl p-5 sm:p-6 border border-sage-200/80 shadow-soft space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="font-display font-bold text-lg text-ink">⚖️ Weight Trajectory</h2>
+                <p id="weight-delta-readout" class="text-xs text-ink-muted">Baseline recorded</p>
+              </div>
+              <span id="current-weight-readout" class="px-3 py-1 rounded-full text-sm font-display font-bold bg-sage-100 text-sage-800"></span>
+            </div>
+
+            <div class="w-full bg-cream rounded-2xl p-3 border border-sage-200/70">
+              <svg id="weight-chart-svg" viewBox="0 0 520 220" class="w-full h-auto"></svg>
+            </div>
+
+            <form onsubmit="handleAddWeightEntry(event)" class="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-1">
+              <input
+                id="new-weight-input"
+                type="number"
+                step="0.01"
+                min="0.01"
+                required
+                placeholder="New weight"
+                class="flex-1 px-3.5 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400"
+              />
+              <input
+                id="new-weight-date"
+                type="date"
+                required
+                class="px-3 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400"
+              />
+              <button
+                type="submit"
+                class="px-4 py-2 rounded-xl text-sm font-semibold bg-sage-500 hover:bg-sage-600 text-white shadow-sm transition active:scale-95"
+              >
+                Log Weight
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-6 bg-white rounded-3xl p-5 sm:p-6 border border-sage-200/80 shadow-soft space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="font-display font-bold text-lg text-ink">📊 7-Day Care Consistency</h2>
+                <p class="text-xs text-ink-muted">Daily logged wellness actions</p>
+              </div>
+              <span id="streak-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-sage-100 text-sage-700"></span>
+            </div>
+
+            <div class="w-full bg-cream rounded-2xl p-3 border border-sage-200/70">
+              <svg id="consistency-chart-svg" viewBox="0 0 520 220" class="w-full h-auto"></svg>
+            </div>
+
+            <div class="space-y-2.5 pt-1">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-ink-muted">Care Category Distribution</h3>
+              <div id="category-breakdown-list" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: VET SUMMARY EXPORT -->
+      <section id="panel-vet-report" class="tab-panel hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-3xl p-4 sm:p-5 border border-sage-200/80 shadow-soft no-print">
+          <div>
+            <h2 class="font-display font-bold text-lg text-ink">📋 One-Click Vet Summary Export</h2>
+            <p class="text-xs text-ink-muted">Clean clinical brief ready to print, save as PDF, or share with your vet.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onclick="copyVetSummaryText()"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream hover:bg-cream-subtle text-ink border border-sage-200 transition active:scale-95"
+            >
+              📄 Copy Text
+            </button>
+            <button
+              type="button"
+              onclick="exportJsonBackup()"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream hover:bg-cream-subtle text-ink border border-sage-200 transition active:scale-95"
+            >
+              💾 JSON Backup
+            </button>
+            <button
+              type="button"
+              onclick="window.print()"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sage-500 hover:bg-sage-600 text-white shadow-sm transition active:scale-95"
+            >
+              🖨️ Print / Save PDF
+            </button>
+          </div>
+        </div>
+
+        <div id="vet-report-sheet" class="bg-white rounded-3xl p-6 sm:p-8 border border-sage-200/80 shadow-soft space-y-6 print-card"></div>
+      </section>
+
+      <!-- TAB 5: 21ST CENTURY AI CARE LAB (CONTEXT BRIDGE READY) -->
+      <section id="panel-ai-lab" class="tab-panel hidden space-y-6 no-print">
+        <div class="bg-white rounded-3xl p-6 border border-sage-200/80 shadow-soft space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sage-100 text-sage-700 border border-sage-200 mb-1">
+                AI Context Bridge Ready
+              </span>
+              <h2 class="font-display font-bold text-xl text-ink">✨ 21st Century AI Care Lab</h2>
+              <p class="text-xs sm:text-sm text-ink-muted">Live structured pet health payload ready to feed into our upcoming AI Symptom Triage, Food Safety Checker, or Care Planner.</p>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-ink text-sage-100 p-4 overflow-x-auto text-xs font-mono">
+            <pre id="ai-context-preview"></pre>
+          </div>
+        </div>
+      </section>
+
+      </div> <!-- End #active-workspace -->
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 border-t border-sage-200/70 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted no-print">
+      <span>PawPulse MVP • Local-First Multi-Species Pet Wellness</span>
+      <button type="button" onclick="clearAllPetsData()" class="text-ink-light hover:text-terracotta-600 underline underline-offset-2">
+        Reset All Data
+      </button>
+    </footer>
+
+  <!-- MODAL: Add / Edit Pet Profile -->
+  <div id="pet-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/40 backdrop-blur-xs p-4 no-print" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 border border-sage-200 shadow-float space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="pet-modal-title" class="font-display font-bold text-lg text-ink">Add New Pet</h3>
+        <button type="button" onclick="closePetModal()" class="p-1.5 rounded-xl hover:bg-cream-subtle text-ink-muted">✕</button>
+      </div>
+
+      <form onsubmit="handleSavePetProfile(event)" class="space-y-3.5">
+        <input type="hidden" id="pet-edit-id" />
+        <input type="hidden" id="pet-avatar" value="🐕" />
+
+        <div>
+          <label class="block text-xs font-semibold text-ink-muted mb-1.5">Choose Avatar</label>
+          <div id="avatar-emoji-picker" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-ink-muted mb-1">Pet Name *</label>
+            <input id="pet-name" type="text" required placeholder="e.g., Barnaby, Kiwi, Pip" class="w-full px-3.5 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-ink-muted mb-1">Species *</label>
+            <select id="pet-species" onchange="handleSpeciesChange(null, false)" class="w-full px-3.5 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400">
+              <option value="Dog">Dog</option>
+              <option value="Cat">Cat</option>
+              <option value="Bird">Bird</option>
+              <option value="Rabbit">Rabbit</option>
+              <option value="Small Mammal">Small Mammal</option>
+              <option value="Reptile">Reptile</option>
+              <option value="Fish & Aquatics">Fish & Aquatics</option>
+              <option value="Ferret & Exotic">Ferret & Exotic</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-ink-muted mb-1">Breed / Morph / Variety *</label>
+          <input id="pet-breed" list="breed-suggestions" type="text" required placeholder="e.g., Golden Retriever, Cockatiel, Holland Lop" class="w-full px-3.5 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400" />
+          <datalist id="breed-suggestions"></datalist>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-ink-muted mb-1">Age (yrs) *</label>
+            <input id="pet-age" type="number" step="0.1" min="0" required value="1.0" class="w-full px-3 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-ink-muted mb-1">Weight *</label>
+            <input id="pet-weight" type="number" step="0.01" min="0.01" required placeholder="e.g., 14.5" class="w-full px-3 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-ink-muted mb-1">Unit</label>
+            <select id="pet-weight-unit" class="w-full px-2.5 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400">
+              <option value="kg">kg</option>
+              <option value="lbs">lbs</option>
+              <option value="g">g</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-ink-muted mb-1">Microchip / Leg Band / Tank ID</label>
+            <input id="pet-microchip" type="text" placeholder="e.g., 985-141-0048291" class="w-full px-3.5 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-ink-muted mb-1">Known Allergies (comma separated)</label>
+            <input id="pet-allergies-input" type="text" placeholder="e.g., Chicken, Cedar shavings" class="w-full px-3.5 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-3 border-t border-sage-100">
+          <button
+            id="btn-delete-pet"
+            type="button"
+            onclick="handleDeleteCurrentPet()"
+            class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold text-terracotta-600 hover:bg-terracotta-100/70 transition"
+          >
+            Delete Pet
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closePetModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-ink-muted hover:bg-cream-subtle">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-sage-500 hover:bg-sage-600 text-white shadow-sm">Save Pet</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Cloud Storage & Real-Time Sync Engine -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'pawpulse-mvp';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let unsubscribeSnapshot = null;
+    let saveDebounceTimer = null;
+
+    function updateSyncBadge(status, label) {
+      const badge = document.getElementById('cloud-sync-badge');
+      if (!badge) return;
+      const dotColor = status === 'synced'
+        ? 'bg-sage-500'
+        : status === 'saving'
+          ? 'bg-amber-400 animate-pulse'
+          : 'bg-terracotta-500';
+      badge.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor}"></span><span>${label}</span>`;
+    }
+
+    // Hook into global state persistence
+    window.cloudSaveState = function(currentState) {
+      if (!db || !currentUser) return;
+      updateSyncBadge('saving', 'Saving...');
+      clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = setTimeout(async () => {
+        try {
+          const userDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'appState', 'main');
+          await setDoc(userDocRef, {
+            activePetId: currentState.activePetId || null,
+            activeTab: currentState.activeTab || 'quick-log',
+            logFilter: currentState.logFilter || 'All',
+            petsJson: JSON.stringify(currentState.pets || []),
+            updatedAt: new Date().toISOString()
+          });
+          updateSyncBadge('synced', 'Cloud Saved');
+        } catch (err) {
+          console.error('Cloud save error:', err);
+          updateSyncBadge('error', 'Sync Retry');
+        }
+      }, 250);
+    };
+
+    async function initCloudStorage() {
+      if (!firebaseConfig) {
+        updateSyncBadge('error', 'Offline Mode');
+        return;
+      }
+
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        // RULE 3: Authenticate FIRST before attaching any Firestore listeners
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+          if (!user) return;
+
+          if (unsubscribeSnapshot) unsubscribeSnapshot();
+
+          // RULE 1: Strict private user path /artifacts/{appId}/users/{userId}/{collectionName}
+          const userDocRef = doc(db, 'artifacts', appId, 'users', user.uid, 'appState', 'main');
+          unsubscribeSnapshot = onSnapshot(
+            userDocRef,
+            (snapshot) => {
+              if (snapshot.exists()) {
+                const data = snapshot.data();
+                const parsedPets = data.petsJson ? JSON.parse(data.petsJson) : [];
+                if (typeof window.applyRemoteCloudState === 'function') {
+                  window.applyRemoteCloudState({
+                    activePetId: data.activePetId || (parsedPets[0] ? parsedPets[0].id : null),
+                    activeTab: data.activeTab || 'quick-log',
+                    logFilter: data.logFilter || 'All',
+                    pets: parsedPets
+                  });
+                }
+              } else {
+                // First-time cloud init: push current state if any exists
+                if (window.getCurrentLocalState) {
+                  window.cloudSaveState(window.getCurrentLocalState());
+                }
+              }
+              updateSyncBadge('synced', 'Cloud Saved');
+            },
+            (error) => {
+              console.error('Cloud listener error:', error);
+              updateSyncBadge('error', 'Sync Issue');
+            }
+          );
+        });
+      } catch (err) {
+        console.error('Cloud init failed:', err);
+        updateSyncBadge('error', 'Offline');
+      }
+    }
+
+    initCloudStorage();
+  </script>
+
+  <script>
+    /**
+     * =========================================================================
+     * PAWPULSE MULTI-SPECIES CONFIG, EMPTY DEFAULT STATE & CLOUD PERSISTENCE
+     * =========================================================================
+     */
+    const SPECIES_CONFIG = {
+      'Dog': {
+        avatars: ['🐕', '🦮', '🐩', '🐶', '🦴'],
+        defaultUnit: 'kg',
+        breeds: ['Golden Retriever', 'Labrador Retriever', 'French Bulldog', 'German Shepherd', 'Beagle', 'Poodle', 'Mixed Breed'],
+        vaccinePresets: ['Rabies', 'DHPP (Distemper/Parvo)', 'Bordetella (Kennel Cough)', 'Leptospirosis', 'Lyme'],
+        quickActions: [
+          { key: 'Feeding', icon: '🍽️', label: 'Feeding', sub: 'Meals & treats', defaultNote: 'Meal logged' },
+          { key: 'Water', icon: '💧', label: 'Water', sub: 'Bowl refilled', defaultNote: 'Fresh water refilled' },
+          { key: 'Walk / Activity', icon: '🐾', label: 'Walk / Play', sub: 'Outdoor walk', defaultNote: 'Walk & exercise logged' },
+          { key: 'Bathroom', icon: '🌿', label: 'Bathroom', sub: 'Potty check', defaultNote: 'Normal bathroom break' },
+          { key: 'Mood', icon: '😊', label: 'Mood', sub: 'Energy & demeanor', defaultNote: 'Happy & active' },
+          { key: 'Medication', icon: '💊', label: 'Medication', sub: 'Scheduled dose', defaultNote: 'Medication given', isMed: true }
+        ]
+      },
+      'Cat': {
+        avatars: ['🐈', '🐈‍⬛', '🐱', '😺', '🧶'],
+        defaultUnit: 'kg',
+        breeds: ['Domestic Shorthair', 'Maine Coon', 'Ragdoll', 'British Shorthair', 'Siamese', 'Bengal', 'Persian'],
+        vaccinePresets: ['Rabies', 'FVRCP (Feline Distemper)', 'FeLV (Feline Leukemia)'],
+        quickActions: [
+          { key: 'Feeding', icon: '🍽️', label: 'Feeding', sub: 'Wet / dry meal', defaultNote: 'Meal portion logged' },
+          { key: 'Water', icon: '💧', label: 'Water', sub: 'Fountain / bowl', defaultNote: 'Water refreshed' },
+          { key: 'Walk / Activity', icon: '🧶', label: 'Play / Enrichment', sub: 'Wand / laser play', defaultNote: 'Interactive play session' },
+          { key: 'Bathroom', icon: '🪣', label: 'Litter Box', sub: 'Scooped & normal', defaultNote: 'Litter box checked — normal' },
+          { key: 'Mood', icon: '😺', label: 'Mood', sub: 'Purring & alert', defaultNote: 'Calm & affectionate' },
+          { key: 'Medication', icon: '💊', label: 'Medication', sub: 'Dose / topical', defaultNote: 'Medication administered', isMed: true }
+        ]
+      },
+      'Bird': {
+        avatars: ['🦜', '🐤', '🕊️', '🦚', '🪶'],
+        defaultUnit: 'g',
+        breeds: ['Cockatiel', 'Budgerigar (Parakeet)', 'African Grey Parrot', 'Conure', 'Lovebird', 'Zebra Finch', 'Canary'],
+        vaccinePresets: ['Polyomavirus', 'Pacheco’s Disease', 'Psittacosis Screen'],
+        quickActions: [
+          { key: 'Feeding', icon: '🌾', label: 'Seeds & Chop', sub: 'Pellets & fresh greens', defaultNote: 'Fresh chop & pellets served' },
+          { key: 'Water', icon: '💧', label: 'Water / Bath', sub: 'Dish & misting', defaultNote: 'Clean drinking/bath water' },
+          { key: 'Walk / Activity', icon: '🪶', label: 'Out-of-Cage Flight', sub: 'Foraging & flight time', defaultNote: 'Supervised flight & foraging' },
+          { key: 'Bathroom', icon: '🧹', label: 'Cage Liner Check', sub: 'Droppings normal', defaultNote: 'Cage liner changed — droppings normal' },
+          { key: 'Mood', icon: '🎶', label: 'Vocal & Mood', sub: 'Singing & preening', defaultNote: 'Alert, singing & preening' },
+          { key: 'Medication', icon: '💊', label: 'Supplements / Meds', sub: 'Calcium / drops', defaultNote: 'Supplement/drops given', isMed: true }
+        ]
+      },
+      'Rabbit': {
+        avatars: ['🐇', '🐰', '🥕', '🌿', '🍀'],
+        defaultUnit: 'kg',
+        breeds: ['Holland Lop', 'Netherland Dwarf', 'Mini Rex', 'Lionhead', 'Flemish Giant', 'English Lop'],
+        vaccinePresets: ['RHDV2 (Rabbit Hemorrhagic)', 'Myxomatosis', 'RHDV1'],
+        quickActions: [
+          { key: 'Feeding', icon: '🥬', label: 'Hay & Greens', sub: 'Timothy hay & pellets', defaultNote: 'Fresh Timothy hay & leafy greens' },
+          { key: 'Water', icon: '💧', label: 'Water Bowl', sub: 'Fresh hydration', defaultNote: 'Water bowl refilled' },
+          { key: 'Walk / Activity', icon: '🐇', label: 'Binky / Zoomies', sub: 'Free-roam exercise', defaultNote: 'Free-roam floor exercise' },
+          { key: 'Bathroom', icon: '🌿', label: 'Litter & Pellets', sub: 'Healthy gut check', defaultNote: 'Healthy fecal pellets & litter clean' },
+          { key: 'Mood', icon: '😊', label: 'Mood & Ears', sub: 'Relaxed flop / alert', defaultNote: 'Relaxed & curious' },
+          { key: 'Medication', icon: '💊', label: 'Medication', sub: 'Vet care / probiotic', defaultNote: 'Dose administered', isMed: true }
+        ]
+      },
+      'Small Mammal': {
+        avatars: ['🐹', '🐭', '🐿️', '🦔', '🌻'],
+        defaultUnit: 'g',
+        breeds: ['Syrian Hamster', 'Dwarf Roborovski Hamster', 'American Guinea Pig', 'Abyssinian Guinea Pig', 'Chinchilla', 'Gerbil'],
+        vaccinePresets: ['Annual Wellness Exam', 'Parasite Prevention'],
+        quickActions: [
+          { key: 'Feeding', icon: '🥕', label: 'Forage & Veggies', sub: 'Pellets, hay & Vit C', defaultNote: 'Daily mix & fresh veggies served' },
+          { key: 'Water', icon: '💧', label: 'Bottle / Bowl', sub: 'Sipper tube checked', defaultNote: 'Fresh water bottle checked' },
+          { key: 'Walk / Activity', icon: '🎡', label: 'Wheel / Playpen', sub: 'Burrowing & run time', defaultNote: 'Active wheel & playpen time' },
+          { key: 'Bathroom', icon: '🧹', label: 'Bedding Spot-Clean', sub: 'Habitat tidy', defaultNote: 'Spot-cleaned bedding' },
+          { key: 'Mood', icon: '🐹', label: 'Behavior', sub: 'Popcorning / foraging', defaultNote: 'Bright-eyed & foraging' },
+          { key: 'Medication', icon: '💊', label: 'Medication', sub: 'Syringe / topical', defaultNote: 'Medication given', isMed: true }
+        ]
+      },
+      'Reptile': {
+        avatars: ['🐢', '🦎', '🐍', '🐊', '🌡️'],
+        defaultUnit: 'g',
+        breeds: ['Leopard Gecko', 'Bearded Dragon', 'Red-Eared Slider Turtle', 'Ball Python', 'Corn Snake', 'Crested Gecko', 'Russian Tortoise'],
+        vaccinePresets: ['Fecal Parasite Screen', 'Annual Herp Exam'],
+        quickActions: [
+          { key: 'Feeding', icon: '🦗', label: 'Feeding', sub: 'Insects / greens / prey', defaultNote: 'Feeding completed (dusted)' },
+          { key: 'Water', icon: '💦', label: 'Mist & Humidity', sub: 'Soak / water dish', defaultNote: 'Enclosure misted & water refreshed' },
+          { key: 'Walk / Activity', icon: '🌡️', label: 'Temp & UVB Check', sub: 'Basking gradient OK', defaultNote: 'Basking temp & UVB verified' },
+          { key: 'Bathroom', icon: '🧼', label: 'Substrate / Shed', sub: 'Clean & shed check', defaultNote: 'Substrate spot-cleaned' },
+          { key: 'Mood', icon: '🦎', label: 'Basking & Alertness', sub: 'Thermoregulating', defaultNote: 'Alert & basking normally' },
+          { key: 'Medication', icon: '💊', label: 'Calcium / Meds', sub: 'D3 / vet treatment', defaultNote: 'Supplement/treatment given', isMed: true }
+        ]
+      },
+      'Fish & Aquatics': {
+        avatars: ['🐠', '🐟', '🐡', '🦐', '🪸'],
+        defaultUnit: 'g',
+        breeds: ['Betta Splendens', 'Fancy Goldfish', 'Neon Tetra School', 'Axolotl', 'Cherry Shrimp Colony', 'Koi', 'Guppy'],
+        vaccinePresets: ['Quarantine Cycle Check', 'KHV / Parasite Check'],
+        quickActions: [
+          { key: 'Feeding', icon: '🍤', label: 'Feeding', sub: 'Flakes / pellets / frozen', defaultNote: 'Portion fed (no leftovers)' },
+          { key: 'Water', icon: '🧪', label: 'Water Change / Test', sub: 'pH, Ammonia, Nitrite', defaultNote: 'Water parameters tested & topped off' },
+          { key: 'Walk / Activity', icon: '🫧', label: 'Filter & Heater', sub: 'Flow & temp check', defaultNote: 'Filter flow & tank temp normal' },
+          { key: 'Bathroom', icon: '🧽', label: 'Glass & Gravel', sub: 'Algae & siphon clean', defaultNote: 'Tank glass & substrate cleaned' },
+          { key: 'Mood', icon: '🐠', label: 'Swim & Fins', sub: 'Active & vibrant color', defaultNote: 'Swimming actively, fins clear' },
+          { key: 'Medication', icon: '💊', label: 'Water Conditioner', sub: 'Prime / treatment', defaultNote: 'Water conditioner / treatment added', isMed: true }
+        ]
+      },
+      'Ferret & Exotic': {
+        avatars: ['🦦', '🦔', '🦝', '🐾', '✨'],
+        defaultUnit: 'kg',
+        breeds: ['Domestic Ferret', 'African Pygmy Hedgehog', 'Sugar Glider', 'Mini Pig'],
+        vaccinePresets: ['Canine Distemper (Ferret)', 'Rabies (Ferret)', 'Exotic Wellness Check'],
+        quickActions: [
+          { key: 'Feeding', icon: '🍖', label: 'Feeding', sub: 'High-protein / diet', defaultNote: 'Meal & nutrition logged' },
+          { key: 'Water', icon: '💧', label: 'Water', sub: 'Fresh heavy bowl', defaultNote: 'Water refreshed' },
+          { key: 'Walk / Activity', icon: '🦦', label: 'Out-of-Cage Romp', sub: 'Tunnel & war-dance play', defaultNote: 'Supervised enrichment romp' },
+          { key: 'Bathroom', icon: '🧹', label: 'Litter / Cage Clean', sub: 'Corner pan checked', defaultNote: 'Litter corner cleaned — normal' },
+          { key: 'Mood', icon: '😊', label: 'Mood', sub: 'Dooking & playful', defaultNote: 'Curious & energetic' },
+          { key: 'Medication', icon: '💊', label: 'Medication', sub: 'Preventative / dose', defaultNote: 'Dose administered', isMed: true }
+        ]
+      }
+    };
+
+    function daysFromNowISO(offsetDays) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return d.toISOString().split('T')[0];
+    }
+
+    function createInitialState() {
+      // Starts completely empty with 0 pets by default
+      return {
+        activePetId: null,
+        activeTab: 'quick-log',
+        logFilter: 'All',
+        pets: []
+      };
+    }
+
+    let state = createInitialState();
+
+    window.getCurrentLocalState = function() {
+      return state;
+    };
+
+    window.applyRemoteCloudState = function(remoteState) {
+      state = {
+        activePetId: remoteState.activePetId,
+        activeTab: remoteState.activeTab || state.activeTab || 'quick-log',
+        logFilter: remoteState.logFilter || state.logFilter || 'All',
+        pets: Array.isArray(remoteState.pets) ? remoteState.pets : []
+      };
+      renderAll();
+      if (state.pets.length > 0) {
+        switchTab(state.activeTab, true);
+      }
+    };
+
+    function saveState() {
+      if (typeof window.cloudSaveState === 'function') {
+        window.cloudSaveState(state);
+      }
+    }
+
+    function getActivePet() {
+      if (!state.pets || state.pets.length === 0) return null;
+      return state.pets.find(p => p.id === state.activePetId) || state.pets[0];
+    }
+
+    function getSpeciesMeta(species) {
+      return SPECIES_CONFIG[species] || SPECIES_CONFIG['Dog'];
+    }
+
+    /**
+     * =========================================================================
+     * TAB 2: HEALTH & VACCINE VAULT (COMPREHENSIVE DIRECT FORMS & CARDS)
+     * =========================================================================
+     */
+    function toggleVaultSectionForm(formId) {
+      const form = document.getElementById(formId);
+      if (!form) return;
+      form.classList.toggle('hidden');
+    }
+
+    function applyVaccinePreset(presetName) {
+      const nameInput = document.getElementById('vac-name');
+      const doseInput = document.getElementById('vac-dose');
+      const givenDateInput = document.getElementById('vac-given-date');
+      const dueDateInput = document.getElementById('vac-due-date');
+      if (nameInput) {
+        nameInput.value = presetName;
+        nameInput.focus();
+      }
+      if (doseInput && !doseInput.value) {
+        doseInput.value = 'Annual Booster';
+      }
+      if (givenDateInput && !givenDateInput.value) {
+        givenDateInput.value = daysFromNowISO(0);
+      }
+      if (dueDateInput && !dueDateInput.value) {
+        dueDateInput.value = daysFromNowISO(365);
+      }
+    }
+
+    function renderHealthVaultSection(pet) {
+      if (!pet) return;
+
+      // Populate quick-fill vaccine preset pills based on species
+      const presetsContainer = document.getElementById('species-vaccine-presets');
+      const meta = getSpeciesMeta(pet.species);
+      if (presetsContainer) {
+        const presets = meta.vaccinePresets || [];
+        presetsContainer.innerHTML = presets.map(p => `
+          <button
+            type="button"
+            onclick="applyVaccinePreset('${escapeHtml(p)}')"
+            class="px-2 py-0.5 rounded-lg text-[11px] font-medium bg-white hover:bg-sage-100 text-sage-700 border border-sage-200 transition"
+          >
+            + ${escapeHtml(p)}
+          </button>
+        `).join('');
+      }
+
+      // Default date inputs if empty
+      const vacGivenInput = document.getElementById('vac-given-date');
+      const vacDueInput = document.getElementById('vac-due-date');
+      if (vacGivenInput && !vacGivenInput.value) vacGivenInput.value = daysFromNowISO(0);
+      if (vacDueInput && !vacDueInput.value) vacDueInput.value = daysFromNowISO(365);
+
+      const noteDateInput = document.getElementById('note-date');
+      if (noteDateInput && !noteDateInput.value) noteDateInput.value = daysFromNowISO(0);
+
+      const rxStartInput = document.getElementById('rx-start-date');
+      if (rxStartInput && !rxStartInput.value) rxStartInput.value = daysFromNowISO(0);
+
+      const vaccinesList = document.getElementById('vaccines-list');
+      const vaccines = pet.vaccines || [];
+
+      let overdue = 0;
+      let upcoming = 0;
+      let upToDate = 0;
+
+      vaccines.forEach(v => {
+        const st = getVaccineStatus(v.dueDate);
+        if (st.label.startsWith('Overdue')) overdue++;
+        else if (st.label.startsWith('Upcoming') || st.label === 'Due Today') upcoming++;
+        else upToDate++;
+      });
+
+      const summaryCounts = document.getElementById('vaccine-summary-counts');
+      if (summaryCounts) {
+        summaryCounts.textContent = `${vaccines.length} total • ${overdue} overdue • ${upcoming} due soon • ${upToDate} up to date`;
+      }
+
+      if (vaccinesList) {
+        if (vaccines.length === 0) {
+          vaccinesList.innerHTML = `
+            <div class="text-center py-6 px-4 rounded-2xl bg-cream/60 border border-dashed border-sage-200">
+              <p class="text-sm font-semibold text-ink">No vaccines recorded yet for ${escapeHtml(pet.name)}</p>
+              <p class="text-xs text-ink-muted mt-0.5">Type a vaccine name, dose, given age, and due date in the form above.</p>
+            </div>
+          `;
+        } else {
+          vaccinesList.innerHTML = vaccines.map(v => {
+            const status = getVaccineStatus(v.dueDate);
+            return `
+              <div class="animate-pop p-4 rounded-2xl bg-cream border border-sage-200/80 space-y-2.5">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="font-display font-bold text-base text-ink">${escapeHtml(v.name)}</span>
+                      ${v.dose ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sage-100 text-sage-800 border border-sage-200">${escapeHtml(v.dose)}</span>` : ''}
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${status.badgeClass}">${escapeHtml(status.label)}</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onclick="markVaccineRenewed('${v.id}')"
+                      class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-white hover:bg-sage-100 text-sage-700 border border-sage-200 transition"
+                      title="Log booster and extend due date by 1 year"
+                    >
+                      +1 Yr Booster
+                    </button>
+                    <button
+                      type="button"
+                      onclick="deleteVaccineRecord('${v.id}')"
+                      class="px-2 py-1 rounded-xl text-xs font-semibold text-ink-light hover:text-terracotta-600 hover:bg-terracotta-100/70 transition"
+                      title="Delete vaccine record"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-xs">
+                  <div class="p-2 rounded-xl bg-white border border-sage-200/60">
+                    <span class="block text-[10px] uppercase tracking-wider text-ink-light">Given Age</span>
+                    <span class="font-semibold text-ink">${escapeHtml(v.givenAge || 'Not specified')}</span>
+                  </div>
+                  <div class="p-2 rounded-xl bg-white border border-sage-200/60">
+                    <span class="block text-[10px] uppercase tracking-wider text-ink-light">Administered</span>
+                    <span class="font-semibold text-ink">${escapeHtml(v.givenDate || '—')}</span>
+                  </div>
+                  <div class="p-2 rounded-xl bg-white border border-sage-200/60">
+                    <span class="block text-[10px] uppercase tracking-wider text-ink-light">Next Due</span>
+                    <span class="font-semibold text-ink">${escapeHtml(v.dueDate)}</span>
+                  </div>
+                  <div class="p-2 rounded-xl bg-white border border-sage-200/60">
+                    <span class="block text-[10px] uppercase tracking-wider text-ink-light">Batch / Lot #</span>
+                    <span class="font-mono font-semibold text-ink">${escapeHtml(v.lotNumber || '—')}</span>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted pt-0.5">
+                  <span>🏥 <strong class="text-ink font-medium">${escapeHtml(v.clinic || 'Clinic not specified')}</strong></span>
+                  ${v.notes ? `<span class="italic text-ink-muted">“${escapeHtml(v.notes)}”</span>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // Prescriptions
+      const rxList = document.getElementById('prescriptions-list');
+      const rxs = pet.prescriptions || [];
+      if (rxList) {
+        rxList.innerHTML = rxs.length === 0
+          ? `<p class="text-xs text-ink-muted">No active prescriptions. Click “+ Add Rx” to record one.</p>`
+          : rxs.map(rx => `
+            <div class="p-3 rounded-2xl bg-cream border border-sage-200/70 flex items-start justify-between gap-2">
+              <div class="space-y-0.5">
+                <p class="text-sm font-semibold text-ink">${escapeHtml(rx.name)} ${rx.dosage ? `<span class="text-xs font-medium text-sage-700">(${escapeHtml(rx.dosage)})</span>` : ''}</p>
+                <p class="text-xs text-ink-muted">${escapeHtml(rx.schedule)}</p>
+                ${(rx.startDate || rx.endDate) ? `<p class="text-[11px] text-ink-light">${rx.startDate ? `Start: ${escapeHtml(rx.startDate)}` : ''} ${rx.endDate ? `• End: ${escapeHtml(rx.endDate)}` : ''}</p>` : ''}
+                ${rx.notes ? `<p class="text-[11px] italic text-ink-muted">${escapeHtml(rx.notes)}</p>` : ''}
+              </div>
+              <button type="button" onclick="removePrescription('${rx.id}')" class="text-xs text-ink-light hover:text-terracotta-600 px-1.5 py-0.5">✕</button>
+            </div>
+          `).join('');
+      }
+
+      // Allergies
+      const allergyList = document.getElementById('allergies-list');
+      const allergies = pet.allergies || [];
+      if (allergyList) {
+        const cleanAllergies = allergies.filter(a => a !== 'None known');
+        allergyList.innerHTML = cleanAllergies.length === 0
+          ? `<span class="text-xs text-ink-muted">No allergies recorded yet.</span>`
+          : cleanAllergies.map((item, idx) => {
+            const obj = typeof item === 'string' ? { allergen: item, severity: 'Recorded', reaction: '' } : item;
+            const sevBadge = obj.severity === 'Severe'
+              ? 'bg-terracotta-100 text-terracotta-600 border-terracotta-500/30'
+              : 'bg-amberwarm-100 text-amberwarm-600 border-amberwarm-600/20';
+            return `
+              <div class="p-2.5 rounded-2xl bg-cream border border-sage-200/70 flex items-center justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-ink">${escapeHtml(obj.allergen)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${sevBadge}">${escapeHtml(obj.severity)}</span>
+                  </div>
+                  ${obj.reaction ? `<p class="text-[11px] text-ink-muted mt-0.5">${escapeHtml(obj.reaction)}</p>` : ''}
+                </div>
+                <button type="button" onclick="removeAllergyItem(${idx})" class="text-xs text-ink-light hover:text-terracotta-600 px-1.5">✕</button>
+              </div>
+            `;
+          }).join('');
+      }
+
+      // Vet Visit Notes
+      const notesList = document.getElementById('vet-notes-list');
+      const notes = pet.vetNotes || [];
+      if (notesList) {
+        notesList.innerHTML = notes.length === 0
+          ? `<p class="text-xs text-ink-muted">No vet visit notes yet. Click “+ Add Note” to log a checkup.</p>`
+          : notes.map(n => `
+            <div class="p-3 rounded-2xl bg-cream border border-sage-200/70 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-sage-700">${escapeHtml(n.date)} ${n.reason ? `• ${escapeHtml(n.reason)}` : ''}</span>
+                <button type="button" onclick="removeVetNote('${n.id}')" class="text-xs text-ink-light hover:text-terracotta-600">✕</button>
+              </div>
+              ${n.clinic ? `<p class="text-[11px] font-medium text-ink-muted">🏥 ${escapeHtml(n.clinic)}</p>` : ''}
+              <p class="text-xs text-ink leading-relaxed">${escapeHtml(n.summary)}</p>
+            </div>
+          `).join('');
+      }
+    }
+
+    function handleSaveVaccineInline(event) {
+      event.preventDefault();
+      const pet = getActivePet();
+      if (!pet) return;
+
+      const name = document.getElementById('vac-name').value.trim();
+      const dose = document.getElementById('vac-dose').value.trim();
+      const givenAge = document.getElementById('vac-given-age').value.trim();
+      const givenDate = document.getElementById('vac-given-date').value;
+      const dueDate = document.getElementById('vac-due-date').value;
+      const lotNumber = document.getElementById('vac-lot').value.trim();
+      const clinic = document.getElementById('vac-clinic').value.trim();
+      const notes = document.getElementById('vac-notes').value.trim();
+
+      if (!name || !dueDate) return;
+
+      pet.vaccines = pet.vaccines || [];
+      pet.vaccines.unshift({
+        id: `v-${Date.now()}`,
+        name,
+        dose: dose || 'Dose 1',
+        givenAge: givenAge || `${pet.age} yrs`,
+        givenDate: givenDate || daysFromNowISO(0),
+        dueDate,
+        lotNumber,
+        clinic,
+        notes
+      });
+
+      event.target.reset();
+      saveState();
+      renderHealthVaultSection(pet);
+      renderPetHero(pet);
+      renderVetReport(pet);
+      renderAiContextPreview(pet);
+      showToast(`💉 Saved ${name} (${dose || 'recorded'}) for ${pet.name}`);
+    }
+
+    function deleteVaccineRecord(vaccineId) {
+      const pet = getActivePet();
+      if (!pet) return;
+      pet.vaccines = (pet.vaccines || []).filter(v => v.id !== vaccineId);
+      saveState();
+      renderHealthVaultSection(pet);
+      renderPetHero(pet);
+      renderVetReport(pet);
+      showToast('Vaccine record removed');
+    }
+
+    function markVaccineRenewed(vaccineId) {
+      const pet = getActivePet();
+      const vac = (pet.vaccines || []).find(v => v.id === vaccineId);
+      if (!vac) return;
+      const todayIso = daysFromNowISO(0);
+      const nextYear = new Date();
+      nextYear.setFullYear(nextYear.getFullYear() + 1);
+      vac.givenDate = todayIso;
+      vac.givenAge = `${pet.age} yrs`;
+      vac.dose = 'Annual Booster';
+      vac.dueDate = nextYear.toISOString().split('T')[0];
+      saveState();
+      renderHealthVaultSection(pet);
+      renderPetHero(pet);
+      renderVetReport(pet);
+      showToast(`${vac.name} booster logged (+1 year)`);
+    }
+
+    function handleSavePrescriptionInline(event) {
+      event.preventDefault();
+      const pet = getActivePet();
+      if (!pet) return;
+
+      const name = document.getElementById('rx-name').value.trim();
+      const dosage = document.getElementById('rx-dosage').value.trim();
+      const frequency = document.getElementById('rx-frequency').value.trim();
+      const startDate = document.getElementById('rx-start-date').value;
+      const endDate = document.getElementById('rx-end-date').value;
+      const notes = document.getElementById('rx-notes').value.trim();
+
+      if (!name) return;
+
+      pet.prescriptions = pet.prescriptions || [];
+      pet.prescriptions.unshift({
+        id: `rx-${Date.now()}`,
+        name,
+        dosage,
+        schedule: frequency || 'As directed',
+        startDate,
+        endDate,
+        notes
+      });
+
+      event.target.reset();
+      toggleVaultSectionForm('rx-inline-form');
+      saveState();
+      renderHealthVaultSection(pet);
+      renderVetReport(pet);
+      showToast(`💊 Added prescription: ${name}`);
+    }
+
+    function removePrescription(rxId) {
+      const pet = getActivePet();
+      pet.prescriptions = (pet.prescriptions || []).filter(r => r.id !== rxId);
+      saveState();
+      renderHealthVaultSection(pet);
+      renderVetReport(pet);
+      showToast('Prescription removed');
+    }
+
+    function handleSaveAllergyInline(event) {
+      event.preventDefault();
+      const pet = getActivePet();
+      if (!pet) return;
+
+      const allergen = document.getElementById('allergy-allergen').value.trim();
+      const severity = document.getElementById('allergy-severity').value;
+      const reaction = document.getElementById('allergy-reaction').value.trim();
+
+      if (!allergen) return;
+
+      pet.allergies = (pet.allergies || []).filter(a => a !== 'None known');
+      pet.allergies.unshift({ allergen, severity, reaction });
+
+      event.target.reset();
+      toggleVaultSectionForm('allergy-inline-form');
+      saveState();
+      renderHealthVaultSection(pet);
+      renderVetReport(pet);
+      showToast(`⚠️ Added allergy: ${allergen}`);
+    }
+
+    function removeAllergyItem(index) {
+      const pet = getActivePet();
+      if (!pet) return;
+      const clean = (pet.allergies || []).filter(a => a !== 'None known');
+      clean.splice(index, 1);
+      pet.allergies = clean.length > 0 ? clean : ['None known'];
+      saveState();
+      renderHealthVaultSection(pet);
+      renderVetReport(pet);
+      showToast('Allergy removed');
+    }
+
+    function handleSaveVetNoteInline(event) {
+      event.preventDefault();
+      const pet = getActivePet();
+      if (!pet) return;
+
+      const date = document.getElementById('note-date').value || daysFromNowISO(0);
+      const reason = document.getElementById('note-reason').value.trim();
+      const clinic = document.getElementById('note-clinic').value.trim();
+      const summary = document.getElementById('note-summary').value.trim();
+
+      if (!summary) return;
+
+      pet.vetNotes = pet.vetNotes || [];
+      pet.vetNotes.unshift({
+        id: `n-${Date.now()}`,
+        date,
+        reason,
+        clinic,
+        summary
+      });
+
+      event.target.reset();
+      toggleVaultSectionForm('vet-note-inline-form');
+      saveState();
+      renderHealthVaultSection(pet);
+      renderVetReport(pet);
+      showToast('🩺 Vet visit note saved');
+    }
+
+    function removeVetNote(noteId) {
+      const pet = getActivePet();
+      if (!pet) return;
+      pet.vetNotes = (pet.vetNotes || []).filter(n => n.id !== noteId);
+      saveState();
+      renderHealthVaultSection(pet);
+      renderVetReport(pet);
+      showToast('Vet visit note removed');
+    }
+
+    /**
+     * =========================================================================
+     * 21ST CENTURY AI CONTEXT BRIDGE
+     * =========================================================================
+     */
+    window.PawPulseAI = {
+      buildPetContext(pet) {
+        if (!pet) return null;
+        return {
+          profile: {
+            name: pet.name,
+            species: pet.species,
+            breed: pet.breed,
+            ageYears: pet.age,
+            weight: `${pet.weightKg} ${pet.weightUnit || 'kg'}`
+          },
+          immunizations: (pet.vaccines || []).map(v => ({
+            name: v.name,
+            dose: v.dose,
+            givenAge: v.givenAge,
+            dueDate: v.dueDate,
+            status: getVaccineStatus(v.dueDate).label
+          })),
+          activePrescriptions: pet.prescriptions || [],
+          allergies: pet.allergies || [],
+          recentCareLogs: (pet.logs || []).slice(0, 10)
+        };
+      }
+    };
+
+    /**
+     * =========================================================================
+     * TOAST NOTIFICATIONS & DATE/TIME HELPERS
+     * =========================================================================
+     */
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = type === 'error'
+        ? 'bg-terracotta-600 text-white'
+        : 'bg-ink text-cream';
+
+      toast.className = `animate-pop pointer-events-auto px-4 py-3 rounded-2xl shadow-float text-xs sm:text-sm font-medium flex items-center justify-between gap-3 ${styles}`;
+      toast.innerHTML = `
+        <span>${escapeHtml(message)}</span>
+        <button type="button" onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100 text-xs font-bold">✕</button>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatRelativeTime(isoString) {
+      const date = new Date(isoString);
+      if (Number.isNaN(date.getTime())) return 'Just now';
+      const diffSec = Math.floor((Date.now() - date.getTime()) / 1000);
+      const timePart = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      if (diffSec < 60) return `Just now • ${timePart}`;
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin}m ago • ${timePart}`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr}h ago • ${timePart}`;
+      const datePart = date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+      return `${datePart} • ${timePart}`;
+    }
+
+    function getVaccineStatus(dueDateStr) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const due = new Date(`${dueDateStr}T00:00:00`);
+      if (Number.isNaN(due.getTime())) {
+        return { label: 'Scheduled', badgeClass: 'bg-cream-subtle text-ink-muted border-sage-200' };
+      }
+      const diffDays = Math.ceil((due - today) / (1000 * 60 * 60 * 24));
+      if (diffDays < 0) {
+        return {
+          label: `Overdue (${Math.abs(diffDays)}d ago)`,
+          badgeClass: 'bg-terracotta-100 text-terracotta-600 border-terracotta-500/30'
+        };
+      }
+      if (diffDays <= 30) {
+        return {
+          label: diffDays === 0 ? 'Due Today' : `Upcoming (${diffDays}d)`,
+          badgeClass: 'bg-amberwarm-100 text-amberwarm-600 border-amberwarm-600/25'
+        };
+      }
+      return {
+        label: 'Up to Date',
+        badgeClass: 'bg-sage-100 text-sage-700 border-sage-200'
+      };
+    }
+
+    /**
+     * =========================================================================
+     * RENDERING: EMPTY STATE, HEADER, PET SWITCHER & PET HERO CARD
+     * =========================================================================
+     */
+    function renderAll() {
+      renderPetSwitcher();
+
+      const emptyView = document.getElementById('empty-onboarding-state');
+      const workspaceView = document.getElementById('active-workspace');
+
+      if (!state.pets || state.pets.length === 0) {
+        state.activePetId = null;
+        emptyView.classList.remove('hidden');
+        workspaceView.classList.add('hidden');
+        return;
+      }
+
+      emptyView.classList.add('hidden');
+      workspaceView.classList.remove('hidden');
+
+      const pet = getActivePet();
+      state.activePetId = pet.id;
+
+      renderPetHero(pet);
+      updateActivePetNameSpans(pet.name);
+      updateTabButtons();
+
+      renderQuickLogsSection(pet);
+      renderHealthVaultSection(pet);
+      renderTrendsSection(pet);
+      renderVetReport(pet);
+      renderAiContextPreview(pet);
+    }
+
+    function renderAiContextPreview(pet) {
+      const previewEl = document.getElementById('ai-context-preview');
+      if (previewEl && pet) {
+        previewEl.textContent = JSON.stringify(window.PawPulseAI.buildPetContext(pet), null, 2);
+      }
+    }
+
+    function renderPetSwitcher() {
+      const switcher = document.getElementById('pet-switcher');
+      if (!state.pets || state.pets.length === 0) {
+        switcher.innerHTML = '';
+        return;
+      }
+      switcher.innerHTML = state.pets.map(pet => {
+        const isActive = pet.id === state.activePetId;
+        return `
+          <button
+            type="button"
+            role="tab"
+            aria-selected="${isActive}"
+            onclick="selectPet('${pet.id}')"
+            class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition active:scale-95 ${
+              isActive
+                ? 'bg-sage-500 text-white shadow-sm'
+                : 'bg-white hover:bg-sage-50 text-ink border border-sage-200'
+            }"
+          >
+            <span class="text-base leading-none">${escapeHtml(pet.avatar)}</span>
+            <span>${escapeHtml(pet.name)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderPetHero(pet) {
+      const hero = document.getElementById('pet-hero-card');
+      const unit = pet.weightUnit || 'kg';
+      const overdueCount = (pet.vaccines || []).filter(v => {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return new Date(`${v.dueDate}T00:00:00`) < today;
+      }).length;
+
+      hero.innerHTML = `
+        <div class="flex items-center gap-4">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-sage-100 border border-sage-200 flex items-center justify-center text-3xl sm:text-4xl shrink-0 shadow-inner">
+            ${escapeHtml(pet.avatar)}
+          </div>
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="font-display font-extrabold text-xl sm:text-2xl text-ink">${escapeHtml(pet.name)}</h1>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sage-100 text-sage-700">${escapeHtml(pet.species)}</span>
+              ${overdueCount > 0 ? `
+                <button type="button" onclick="switchTab('health-vault')" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-terracotta-100 text-terracotta-600 hover:bg-terracotta-100/80 transition">
+                  ${overdueCount} Record Overdue
+                </button>
+              ` : ''}
+            </div>
+            <p class="text-xs sm:text-sm text-ink-muted font-medium">
+              ${escapeHtml(pet.breed)} • <span class="text-ink font-semibold">${escapeHtml(pet.age)} yrs</span> • <span class="text-ink font-semibold">${escapeHtml(pet.weightKg)} ${escapeHtml(unit)}</span>
+            </p>
+            <p class="text-xs text-ink-light">
+              ID / Band / Tank: <span class="font-mono text-ink-muted">${escapeHtml(pet.microchipId || 'Not recorded')}</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 pt-2 lg:pt-0 border-t lg:border-t-0 border-sage-100">
+          <button
+            type="button"
+            onclick="openPetModal('${pet.id}')"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream hover:bg-cream-subtle text-ink border border-sage-200 transition active:scale-95"
+          >
+            <span>✏️ Edit Profile</span>
+          </button>
+          <button
+            type="button"
+            onclick="switchTab('vet-report')"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sage-500 hover:bg-sage-600 text-white shadow-sm transition active:scale-95"
+          >
+            <span>📋 Vet Summary</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function updateActivePetNameSpans(name) {
+      document.querySelectorAll('.active-pet-name').forEach(el => {
+        el.textContent = name;
+      });
+    }
+
+    function selectPet(petId) {
+      state.activePetId = petId;
+      state.logFilter = 'All';
+      saveState();
+      renderAll();
+    }
+
+    function switchTab(tabName, skipSave = false) {
+      state.activeTab = tabName;
+      if (!skipSave) {
+        saveState();
+      }
+      updateTabButtons();
+
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.add('hidden');
+      });
+      const targetPanel = document.getElementById(`panel-${tabName}`);
+      if (targetPanel) {
+        targetPanel.classList.remove('hidden');
+      }
+
+      if (tabName === 'trends') {
+        renderTrendsSection(getActivePet());
+      } else if (tabName === 'vet-report') {
+        renderVetReport(getActivePet());
+      } else if (tabName === 'ai-lab') {
+        renderAiContextPreview(getActivePet());
+      }
+    }
+
+    function updateTabButtons() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isCurrent = btn.getAttribute('data-tab') === state.activeTab;
+        if (isCurrent) {
+          btn.className = 'tab-btn flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-semibold transition whitespace-nowrap bg-sage-500 text-white shadow-card';
+        } else {
+          btn.className = 'tab-btn flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-semibold transition whitespace-nowrap bg-white hover:bg-sage-50 text-ink-muted hover:text-ink border border-sage-200/80';
+        }
+      });
+    }
+
+    /**
+     * =========================================================================
+     * TAB 1: 5-SECOND QUICK LOGS (SPECIES-ADAPTIVE)
+     * =========================================================================
+     */
+    const LOG_CATEGORIES = [
+      { key: 'Feeding', icon: '🍽️' },
+      { key: 'Water', icon: '💧' },
+      { key: 'Walk / Activity', icon: '🐾' },
+      { key: 'Bathroom', icon: '🌿' },
+      { key: 'Mood', icon: '😊' },
+      { key: 'Medication', icon: '💊' }
+    ];
+
+    function addQuickLog(category, icon, defaultSummary) {
+      const pet = getActivePet();
+      if (!pet) return;
+      const noteInput = document.getElementById('quick-note-input');
+      const customNote = noteInput ? noteInput.value.trim() : '';
+
+      const newEntry = {
+        id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        category,
+        icon,
+        summary: customNote || defaultSummary,
+        timestamp: new Date().toISOString()
+      };
+
+      pet.logs = Array.isArray(pet.logs) ? pet.logs : [];
+      pet.logs.unshift(newEntry);
+
+      if (noteInput && customNote) {
+        noteInput.value = '';
+      }
+
+      saveState();
+      renderQuickLogsSection(pet);
+      renderTrendsSection(pet);
+      renderVetReport(pet);
+      renderAiContextPreview(pet);
+      showToast(`${icon} ${category} logged for ${pet.name}`);
+    }
+
+    function deleteLogEntry(logId) {
+      const pet = getActivePet();
+      const beforeCount = pet.logs.length;
+      pet.logs = pet.logs.filter(l => l.id !== logId);
+      if (pet.logs.length < beforeCount) {
+        saveState();
+        renderQuickLogsSection(pet);
+        renderTrendsSection(pet);
+        renderVetReport(pet);
+        showToast('Log entry removed');
+      }
+    }
+
+    function setLogFilter(filterName) {
+      state.logFilter = filterName;
+      saveState();
+      renderQuickLogsSection(getActivePet());
+    }
+
+    function renderQuickLogsSection(pet) {
+      if (!pet) return;
+      const speciesMeta = getSpeciesMeta(pet.species);
+      const buttonsGrid = document.getElementById('quick-log-buttons-grid');
+      if (buttonsGrid) {
+        buttonsGrid.innerHTML = speciesMeta.quickActions.map(act => `
+          <button
+            type="button"
+            onclick="addQuickLog('${escapeHtml(act.key)}', '${escapeHtml(act.icon)}', '${escapeHtml(act.defaultNote)}')"
+            class="group flex flex-col items-center justify-center p-4 rounded-2xl ${
+              act.isMed
+                ? 'bg-terracotta-100/70 hover:bg-terracotta-100 border border-terracotta-500/25'
+                : 'bg-sage-50 hover:bg-sage-100 border border-sage-200/90'
+            } transition active:scale-95 text-center shadow-sm"
+          >
+            <span class="text-2xl mb-1.5 group-hover:scale-110 transition-transform">${escapeHtml(act.icon)}</span>
+            <span class="font-semibold text-sm text-ink">${escapeHtml(act.label)}</span>
+            <span class="text-[11px] ${act.isMed ? 'text-terracotta-600 font-medium' : 'text-ink-muted'} mt-0.5">${escapeHtml(act.sub)}</span>
+          </button>
+        `).join('');
+      }
+
+      const todayBadge = document.getElementById('today-date-badge');
+      if (todayBadge) {
+        todayBadge.textContent = new Date().toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+      }
+
+      const todayStr = new Date().toDateString();
+      const todayLogs = (pet.logs || []).filter(l => new Date(l.timestamp).toDateString() === todayStr);
+
+      const countersGrid = document.getElementById('today-counters-grid');
+      if (countersGrid) {
+        countersGrid.innerHTML = LOG_CATEGORIES.map(cat => {
+          const count = todayLogs.filter(l => l.category === cat.key).length;
+          return `
+            <div class="p-3 rounded-2xl bg-cream border border-sage-200/70 flex items-center justify-between">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-base shrink-0">${cat.icon}</span>
+                <span class="text-xs font-medium text-ink truncate">${escapeHtml(cat.key.split(' ')[0])}</span>
+              </div>
+              <span class="font-display font-bold text-sm px-2 py-0.5 rounded-lg ${count > 0 ? 'bg-sage-200/80 text-sage-800' : 'bg-white text-ink-light'}">${count}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Filter pills
+      const filterContainer = document.getElementById('log-filter-pills');
+      if (filterContainer) {
+        const filters = ['All', ...LOG_CATEGORIES.map(c => c.key)];
+        filterContainer.innerHTML = filters.map(f => {
+          const active = state.logFilter === f;
+          const shortLabel = f === 'Walk / Activity' ? 'Walks' : f;
+          return `
+            <button
+              type="button"
+              onclick="setLogFilter('${f}')"
+              class="px-2.5 py-1 rounded-xl text-xs font-semibold transition ${
+                active ? 'bg-sage-500 text-white' : 'bg-cream-subtle hover:bg-sage-100 text-ink-muted'
+              }"
+            >
+              ${escapeHtml(shortLabel)}
+            </button>
+          `;
+        }).join('');
+      }
+
+      // Feed list
+      const feedList = document.getElementById('logs-feed-list');
+      if (!feedList) return;
+
+      const sortedLogs = [...(pet.logs || [])].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+      const filteredLogs = state.logFilter === 'All'
+        ? sortedLogs
+        : sortedLogs.filter(l => l.category === state.logFilter);
+
+      if (filteredLogs.length === 0) {
+        feedList.innerHTML = `
+          <div class="text-center py-10 px-4 rounded-2xl bg-cream border border-dashed border-sage-200">
+            <p class="text-2xl mb-1.5">🐾</p>
+            <p class="text-sm font-semibold text-ink">No care logs in this view yet</p>
+            <p class="text-xs text-ink-muted mt-0.5">Tap a quick-log button above to record ${escapeHtml(pet.name)}’s next activity.</p>
+          </div>
+        `;
+        return;
+      }
+
+      feedList.innerHTML = filteredLogs.map(log => `
+        <div class="animate-pop flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-cream/80 hover:bg-sage-50/70 border border-sage-200/60 transition">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-2xl bg-white border border-sage-200/80 flex items-center justify-center text-lg shrink-0">
+              ${escapeHtml(log.icon || '🐾')}
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-sage-700">${escapeHtml(log.category)}</span>
+                <span class="text-[11px] text-ink-light">• ${escapeHtml(formatRelativeTime(log.timestamp))}</span>
+              </div>
+              <p class="text-sm font-medium text-ink truncate">${escapeHtml(log.summary)}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="deleteLogEntry('${log.id}')"
+            class="shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-medium text-ink-muted hover:text-terracotta-600 hover:bg-terracotta-100/70 transition"
+            title="Remove entry"
+            aria-label="Remove log entry"
+          >
+            Undo
+          </button>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * =========================================================================
+     * TAB 3: HEALTH TRENDS (SVG WEIGHT CHART & 7-DAY CONSISTENCY BAR CHART)
+     * =========================================================================
+     */
+    function renderTrendsSection(pet) {
+      if (!pet) return;
+      const unit = pet.weightUnit || 'kg';
+      const dateInput = document.getElementById('new-weight-date');
+      const weightInput = document.getElementById('new-weight-input');
+      if (dateInput && !dateInput.value) {
+        dateInput.value = daysFromNowISO(0);
+      }
+      if (weightInput) {
+        weightInput.placeholder = `New weight (${unit})`;
+      }
+
+      const history = [...(pet.weightHistory || [])].sort((a, b) => new Date(a.date) - new Date(b.date));
+      const currentReadout = document.getElementById('current-weight-readout');
+      const deltaReadout = document.getElementById('weight-delta-readout');
+
+      if (currentReadout) {
+        currentReadout.textContent = `${pet.weightKg} ${unit}`;
+      }
+      if (deltaReadout) {
+        if (history.length >= 2) {
+          const first = history[0].weightKg;
+          const last = history[history.length - 1].weightKg;
+          const diff = (last - first).toFixed(2).replace(/\.00$/, '');
+          const sign = Number(diff) > 0 ? '+' : '';
+          deltaReadout.textContent = `${sign}${diff} ${unit} since ${history[0].date}`;
+        } else {
+          deltaReadout.textContent = 'Baseline recorded';
+        }
+      }
+
+      drawWeightSvgChart(history, unit);
+      drawConsistencySvgChart(pet);
+      renderCategoryBreakdown(pet);
+    }
+
+    function handleAddWeightEntry(event) {
+      event.preventDefault();
+      const pet = getActivePet();
+      if (!pet) return;
+      const weightVal = parseFloat(document.getElementById('new-weight-input').value);
+      const dateVal = document.getElementById('new-weight-date').value;
+
+      if (Number.isNaN(weightVal) || weightVal <= 0) return;
+
+      const rounded = Number(weightVal.toFixed(2));
+      pet.weightHistory = pet.weightHistory || [];
+      pet.weightHistory.push({ date: dateVal || daysFromNowISO(0), weightKg: rounded });
+      pet.weightKg = rounded;
+
+      document.getElementById('new-weight-input').value = '';
+      saveState();
+      renderPetHero(pet);
+      renderTrendsSection(pet);
+      renderVetReport(pet);
+      showToast(`Weight updated to ${pet.weightKg} ${pet.weightUnit || 'kg'}`);
+    }
+
+    function drawWeightSvgChart(history, unit = 'kg') {
+      const svg = document.getElementById('weight-chart-svg');
+      if (!svg) return;
+
+      if (!history || history.length === 0) {
+        svg.innerHTML = `<text x="260" y="115" text-anchor="middle" fill="#5A6B61" font-size="13">No weight history recorded yet</text>`;
+        return;
+      }
+
+      const width = 520;
+      const height = 220;
+      const padLeft = 46;
+      const padRight = 24;
+      const padTop = 22;
+      const padBottom = 38;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+
+      const weights = history.map(h => h.weightKg);
+      let minW = Math.min(...weights);
+      let maxW = Math.max(...weights);
+      if (minW === maxW) {
+        minW = Math.max(0, minW - 1);
+        maxW = maxW + 1;
+      } else {
+        const margin = (maxW - minW) * 0.2;
+        minW = Math.max(0, minW - margin);
+        maxW = maxW + margin;
+      }
+
+      const coords = history.map((pt, idx) => {
+        const x = history.length === 1
+          ? padLeft + plotW / 2
+          : padLeft + (idx / (history.length - 1)) * plotW;
+        const y = padTop + plotH - ((pt.weightKg - minW) / (maxW - minW)) * plotH;
+        return { x, y, ...pt };
+      });
+
+      const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
+      const areaPath = coords.length > 1
+        ? `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} Z`
+        : '';
+
+      const gridLines = [0, 0.5, 1].map(frac => {
+        const y = padTop + plotH * frac;
+        const val = (maxW - frac * (maxW - minW)).toFixed(1);
+        return `
+          <line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${width - padRight}" y2="${y.toFixed(1)}" stroke="#DCEAE2" stroke-dasharray="4 4" />
+          <text x="${padLeft - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#5A6B61" font-size="11">${val}</text>
+        `;
+      }).join('');
+
+      const pointsSvg = coords.map(c => `
+        <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="5" fill="#5A8F73" stroke="#FFFFFF" stroke-width="2">
+          <title>${c.weightKg} ${unit} on ${c.date}</title>
+        </circle>
+        <text x="${c.x.toFixed(1)}" y="${height - 10}" text-anchor="middle" fill="#5A6B61" font-size="10">${c.date.slice(5)}</text>
+      `).join('');
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="weightAreaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#5A8F73" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="#5A8F73" stop-opacity="0.01" />
+          </linearGradient>
+        </defs>
+        ${gridLines}
+        ${areaPath ? `<path d="${areaPath}" fill="url(#weightAreaGrad)" />` : ''}
+        <path d="${linePath}" fill="none" stroke="#5A8F73" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        ${pointsSvg}
+      `;
+    }
+
+    function drawConsistencySvgChart(pet) {
+      const svg = document.getElementById('consistency-chart-svg');
+      const streakBadge = document.getElementById('streak-badge');
+      if (!svg) return;
+
+      const days = [];
+      let activeDaysCount = 0;
+
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() - i);
+        const dayStr = d.toDateString();
+        const count = (pet.logs || []).filter(l => new Date(l.timestamp).toDateString() === dayStr).length;
+        if (count > 0) activeDaysCount++;
+        days.push({
+          label: d.toLocaleDateString([], { weekday: 'short' }),
+          count
+        });
+      }
+
+      if (streakBadge) {
+        streakBadge.textContent = `${activeDaysCount} / 7 active days`;
+      }
+
+      const width = 520;
+      const height = 220;
+      const padLeft = 36;
+      const padRight = 20;
+      const padTop = 24;
+      const padBottom = 38;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+      const maxCount = Math.max(4, ...days.map(d => d.count));
+      const slotW = plotW / days.length;
+      const barW = Math.min(38, slotW * 0.55);
+
+      const barsHtml = days.map((day, idx) => {
+        const barH = (day.count / maxCount) * plotH;
+        const x = padLeft + idx * slotW + (slotW - barW) / 2;
+        const y = padTop + plotH - barH;
+        const fill = day.count > 0 ? '#5A8F73' : '#E3ECE7';
+
+        return `
+          <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(4, barH).toFixed(1)}" rx="8" fill="${fill}">
+            <title>${day.label}: ${day.count} care logs</title>
+          </rect>
+          <text x="${(x + barW / 2).toFixed(1)}" y="${Math.max(14, y - 6).toFixed(1)}" text-anchor="middle" fill="#1E2D24" font-size="11" font-weight="600">${day.count}</text>
+          <text x="${(x + barW / 2).toFixed(1)}" y="${height - 10}" text-anchor="middle" fill="#5A6B61" font-size="11">${day.label}</text>
+        `;
+      }).join('');
+
+      svg.innerHTML = `
+        <line x1="${padLeft}" y1="${padTop + plotH}" x2="${width - padRight}" y2="${padTop + plotH}" stroke="#D3E5DA" />
+        ${barsHtml}
+      `;
+    }
+
+    function renderCategoryBreakdown(pet) {
+      const container = document.getElementById('category-breakdown-list');
+      if (!container) return;
+
+      const total = (pet.logs || []).length || 1;
+      container.innerHTML = LOG_CATEGORIES.map(cat => {
+        const count = (pet.logs || []).filter(l => l.category === cat.key).length;
+        const pct = Math.round((count / total) * 100);
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-medium text-ink">${cat.icon} ${escapeHtml(cat.key)}</span>
+              <span class="text-ink-muted font-semibold">${count} (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-cream-subtle overflow-hidden">
+              <div class="h-full rounded-full bg-sage-400 transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * =========================================================================
+     * TAB 4: SIGNATURE FEATURE — ONE-CLICK VET SUMMARY & EXPORT
+     * =========================================================================
+     */
+    function renderVetReport(pet) {
+      const sheet = document.getElementById('vet-report-sheet');
+      if (!sheet || !pet) return;
+      const unit = pet.weightUnit || 'kg';
+
+      const generatedAt = new Date().toLocaleString([], {
+        dateStyle: 'medium',
+        timeStyle: 'short'
+      });
+
+      const recentLogs = [...(pet.logs || [])]
+        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+        .slice(0, 8);
+
+      sheet.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-sage-200">
+          <div class="flex items-center gap-3.5">
+            <div class="w-14 h-14 rounded-2xl bg-sage-100 border border-sage-200 flex items-center justify-center text-3xl">
+              ${escapeHtml(pet.avatar)}
+            </div>
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-sage-600">PawPulse Clinical Wellness Brief</span>
+              <h3 class="font-display font-extrabold text-2xl text-ink">${escapeHtml(pet.name)}</h3>
+              <p class="text-xs sm:text-sm text-ink-muted">${escapeHtml(pet.species)} • ${escapeHtml(pet.breed)} • Age ${escapeHtml(pet.age)} yrs • Weight ${escapeHtml(pet.weightKg)} ${escapeHtml(unit)}</p>
+            </div>
+          </div>
+          <div class="text-left sm:text-right text-xs text-ink-muted">
+            <p class="font-semibold text-ink">ID / Band / Tank</p>
+            <p class="font-mono">${escapeHtml(pet.microchipId || '—')}</p>
+            <p class="text-[11px] text-ink-light mt-1">Generated ${escapeHtml(generatedAt)}</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Vaccines -->
+          <div class="space-y-2.5">
+            <h4 class="font-display font-bold text-sm uppercase tracking-wider text-sage-700">💉 Vaccination Status</h4>
+            <div class="space-y-2">
+              ${(pet.vaccines || []).map(v => {
+                const st = getVaccineStatus(v.dueDate);
+                return `
+                  <div class="p-3 rounded-2xl bg-cream border border-sage-200/70 space-y-1 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                      <p class="font-bold text-ink">${escapeHtml(v.name)} ${v.dose ? `• ${escapeHtml(v.dose)}` : ''}</p>
+                      <span class="px-2 py-0.5 rounded-full font-semibold border ${st.badgeClass}">${escapeHtml(st.label)}</span>
+                    </div>
+                    <p class="text-ink-muted">Given Age: <strong class="text-ink">${escapeHtml(v.givenAge || '—')}</strong> • Given: ${escapeHtml(v.givenDate || '—')} • Due: <strong class="text-ink">${escapeHtml(v.dueDate)}</strong></p>
+                    <p class="text-ink-muted">Lot: <span class="font-mono">${escapeHtml(v.lotNumber || '—')}</span> • ${escapeHtml(v.clinic || 'Clinic N/A')}</p>
+                    ${v.notes ? `<p class="italic text-ink-muted">${escapeHtml(v.notes)}</p>` : ''}
+                  </div>
+                `;
+              }).join('') || `<p class="text-xs text-ink-muted">No vaccines listed.</p>`}
+            </div>
+          </div>
+
+          <!-- Prescriptions & Allergies -->
+          <div class="space-y-4">
+            <div class="space-y-2">
+              <h4 class="font-display font-bold text-sm uppercase tracking-wider text-sage-700">💊 Active Medications</h4>
+              ${(pet.prescriptions || []).map(rx => `
+                <div class="p-3 rounded-2xl bg-cream border border-sage-200/70 text-xs">
+                  <p class="font-semibold text-ink">${escapeHtml(rx.name)} ${rx.dosage ? `(${escapeHtml(rx.dosage)})` : ''}</p>
+                  <p class="text-ink-muted">${escapeHtml(rx.schedule)}</p>
+                </div>
+              `).join('') || `<p class="text-xs text-ink-muted">None recorded.</p>`}
+            </div>
+
+            <div class="space-y-1.5">
+              <h4 class="font-display font-bold text-sm uppercase tracking-wider text-sage-700">⚠️ Allergies</h4>
+              <p class="text-xs sm:text-sm text-ink bg-cream p-3 rounded-2xl border border-sage-200/70">
+                ${escapeHtml((pet.allergies || ['None known']).map(a => typeof a === 'string' ? a : `${a.allergen} (${a.severity})`).join(', '))}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Care Logs -->
+        <div class="space-y-2.5 pt-2 border-t border-sage-100">
+          <h4 class="font-display font-bold text-sm uppercase tracking-wider text-sage-700">🕒 Recent Daily Care Logs</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${recentLogs.map(l => `
+              <div class="p-2.5 rounded-xl bg-cream/80 border border-sage-200/60 text-xs flex items-center justify-between gap-2">
+                <span class="truncate"><strong class="text-ink">${escapeHtml(l.icon)} ${escapeHtml(l.category)}:</strong> ${escapeHtml(l.summary)}</span>
+                <span class="text-[11px] text-ink-light shrink-0">${escapeHtml(formatRelativeTime(l.timestamp).split('•')[0].trim())}</span>
+              </div>
+            `).join('') || `<p class="text-xs text-ink-muted">No recent logs.</p>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function buildPlainTextVetSummary(pet) {
+      const unit = pet.weightUnit || 'kg';
+      const allergyStr = (pet.allergies || ['None known'])
+        .map(a => typeof a === 'string' ? a : `${a.allergen} [${a.severity}${a.reaction ? `: ${a.reaction}` : ''}]`)
+        .join(', ');
+      const lines = [
+        `PAWPULSE VET HEALTH SUMMARY — ${pet.name.toUpperCase()}`,
+        `Species/Breed: ${pet.species} (${pet.breed}) | Age: ${pet.age} yrs | Weight: ${pet.weightKg} ${unit}`,
+        `ID / Band / Tank: ${pet.microchipId || 'N/A'}`,
+        `Allergies: ${allergyStr}`,
+        '',
+        'VACCINATIONS:',
+        ...(pet.vaccines || []).map(v => `- ${v.name} (${v.dose || 'Dose 1'}): Given Age ${v.givenAge || 'N/A'}, Administered ${v.givenDate || 'N/A'}, Due ${v.dueDate} (${getVaccineStatus(v.dueDate).label}) | Lot: ${v.lotNumber || 'N/A'} | ${v.clinic || 'Clinic N/A'}${v.notes ? ` | Notes: ${v.notes}` : ''}`),
+        '',
+        'PRESCRIPTIONS:',
+        ...(pet.prescriptions || []).map(rx => `- ${rx.name}${rx.dosage ? ` (${rx.dosage})` : ''}: ${rx.schedule}`),
+        '',
+        'RECENT LOGS:',
+        ...(pet.logs || []).slice(0, 6).map(l => `- [${l.category}] ${l.summary} (${new Date(l.timestamp).toLocaleString()})`)
+      ];
+      return lines.join('\n');
+    }
+
+    function copyVetSummaryText() {
+      const pet = getActivePet();
+      const text = buildPlainTextVetSummary(pet);
+
+      // Use textarea + execCommand fallback for reliable iframe clipboard support
+      const tempArea = document.createElement('textarea');
+      tempArea.value = text;
+      tempArea.setAttribute('readonly', '');
+      tempArea.style.position = 'absolute';
+      tempArea.style.left = '-9999px';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+
+      let copied = false;
+      try {
+        copied = document.execCommand('copy');
+      } catch (err) {
+        copied = false;
+      }
+      document.body.removeChild(tempArea);
+
+      if (copied) {
+        showToast(`Copied ${pet.name}’s vet summary to clipboard`);
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(`Copied ${pet.name}’s vet summary to clipboard`))
+          .catch(() => showToast('Select text from the summary sheet to copy.', 'error'));
+      } else {
+        showToast('Select text from the summary sheet to copy.', 'error');
+      }
+    }
+
+    function exportJsonBackup() {
+      const payload = JSON.stringify(state, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `pawpulse-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Exported PawPulse JSON backup');
+    }
+
+    /**
+     * =========================================================================
+     * PET PROFILE MODAL (ALL-SPECIES SUPPORT) & CLEAR DATA
+     * =========================================================================
+     */
+    function handleSpeciesChange(selectedAvatar = null, preserveUnit = false) {
+      const species = document.getElementById('pet-species').value;
+      const meta = getSpeciesMeta(species);
+
+      if (!preserveUnit) {
+        document.getElementById('pet-weight-unit').value = meta.defaultUnit;
+      }
+
+      const datalist = document.getElementById('breed-suggestions');
+      if (datalist) {
+        datalist.innerHTML = meta.breeds.map(b => `<option value="${escapeHtml(b)}"></option>`).join('');
+      }
+
+      updateAvatarPresets(selectedAvatar);
+    }
+
+    function updateAvatarPresets(selectedAvatar = null) {
+      const species = document.getElementById('pet-species').value;
+      const meta = getSpeciesMeta(species);
+      const picker = document.getElementById('avatar-emoji-picker');
+      const hiddenInput = document.getElementById('pet-avatar');
+      const presets = meta.avatars;
+      const activeEmoji = selectedAvatar && presets.includes(selectedAvatar) ? selectedAvatar : presets[0];
+      hiddenInput.value = activeEmoji;
+
+      picker.innerHTML = presets.map(emoji => {
+        const isSel = emoji === activeEmoji;
+        return `
+          <button
+            type="button"
+            onclick="pickAvatarEmoji('${emoji}')"
+            class="w-10 h-10 rounded-xl text-xl flex items-center justify-center border transition ${
+              isSel ? 'bg-sage-100 border-sage-500 ring-2 ring-sage-300' : 'bg-cream border-sage-200 hover:bg-sage-50'
+            }"
+          >
+            ${emoji}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function pickAvatarEmoji(emoji) {
+      document.getElementById('pet-avatar').value = emoji;
+      updateAvatarPresets(emoji);
+    }
+
+    function openPetModal(petId) {
+      const modal = document.getElementById('pet-modal');
+      const titleEl = document.getElementById('pet-modal-title');
+      const deleteBtn = document.getElementById('btn-delete-pet');
+
+      if (petId) {
+        const pet = state.pets.find(p => p.id === petId);
+        if (!pet) return;
+        titleEl.textContent = `Edit ${pet.name}’s Profile`;
+        document.getElementById('pet-edit-id').value = pet.id;
+        document.getElementById('pet-name').value = pet.name;
+        document.getElementById('pet-species').value = pet.species;
+        document.getElementById('pet-breed').value = pet.breed;
+        document.getElementById('pet-age').value = pet.age;
+        document.getElementById('pet-weight').value = pet.weightKg;
+        document.getElementById('pet-weight-unit').value = pet.weightUnit || 'kg';
+        document.getElementById('pet-microchip').value = pet.microchipId || '';
+        document.getElementById('pet-allergies-input').value = (pet.allergies || []).filter(a => a !== 'None known').join(', ');
+        handleSpeciesChange(pet.avatar, true);
+        deleteBtn.classList.remove('hidden');
+      } else {
+        titleEl.textContent = 'Add New Pet';
+        document.getElementById('pet-edit-id').value = '';
+        document.getElementById('pet-name').value = '';
+        document.getElementById('pet-species').value = 'Dog';
+        document.getElementById('pet-breed').value = '';
+        document.getElementById('pet-age').value = '1.0';
+        document.getElementById('pet-weight').value = '';
+        document.getElementById('pet-microchip').value = '';
+        document.getElementById('pet-allergies-input').value = '';
+        handleSpeciesChange(null, false);
+        deleteBtn.classList.add('hidden');
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('pet-name').focus();
+    }
+
+    function closePetModal() {
+      const modal = document.getElementById('pet-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleSavePetProfile(event) {
+      event.preventDefault();
+      const editId = document.getElementById('pet-edit-id').value;
+      const name = document.getElementById('pet-name').value.trim();
+      const species = document.getElementById('pet-species').value;
+      const breed = document.getElementById('pet-breed').value.trim();
+      const age = parseFloat(document.getElementById('pet-age').value);
+      const weightKg = parseFloat(document.getElementById('pet-weight').value);
+      const weightUnit = document.getElementById('pet-weight-unit').value;
+      const microchipId = document.getElementById('pet-microchip').value.trim();
+      const avatar = document.getElementById('pet-avatar').value;
+      const rawAllergies = document.getElementById('pet-allergies-input').value;
+      const parsedAllergies = rawAllergies.split(',').map(s => s.trim()).filter(Boolean);
+      const allergies = parsedAllergies.length > 0 ? parsedAllergies : ['None known'];
+
+      if (!name || !breed || Number.isNaN(weightKg)) return;
+      const roundedWeight = Number(weightKg.toFixed(2));
+
+      if (editId) {
+        const pet = state.pets.find(p => p.id === editId);
+        if (pet) {
+          const weightChanged = pet.weightKg !== roundedWeight;
+          pet.name = name;
+          pet.species = species;
+          pet.breed = breed;
+          pet.age = Number.isNaN(age) ? pet.age : Number(age.toFixed(1));
+          pet.weightKg = roundedWeight;
+          pet.weightUnit = weightUnit;
+          pet.microchipId = microchipId;
+          pet.avatar = avatar;
+          pet.allergies = allergies;
+          if (weightChanged) {
+            pet.weightHistory = pet.weightHistory || [];
+            pet.weightHistory.push({ date: daysFromNowISO(0), weightKg: pet.weightKg });
+          }
+          showToast(`Updated ${name}’s profile`);
+        }
+      } else {
+        const newPet = {
+          id: `pet-${Date.now()}`,
+          name,
+          species,
+          breed,
+          age: Number.isNaN(age) ? 1.0 : Number(age.toFixed(1)),
+          weightKg: roundedWeight,
+          weightUnit,
+          microchipId,
+          avatar,
+          allergies,
+          vaccines: [],
+          prescriptions: [],
+          vetNotes: [],
+          weightHistory: [{ date: daysFromNowISO(0), weightKg: roundedWeight }],
+          logs: [
+            {
+              id: `log-${Date.now()}`,
+              category: 'Mood',
+              icon: avatar,
+              summary: `Welcome profile created for ${name} (${species})`,
+              timestamp: new Date().toISOString()
+            }
+          ]
+        };
+        state.pets.push(newPet);
+        state.activePetId = newPet.id;
+        showToast(`Added ${name} to PawPulse`);
+      }
+
+      saveState();
+      closePetModal();
+      renderAll();
+    }
+
+    function handleDeleteCurrentPet() {
+      const editId = document.getElementById('pet-edit-id').value;
+      const target = state.pets.find(p => p.id === editId);
+      state.pets = state.pets.filter(p => p.id !== editId);
+      state.activePetId = state.pets.length > 0 ? state.pets[0].id : null;
+      saveState();
+      closePetModal();
+      renderAll();
+      showToast(`Removed ${target ? target.name : 'pet'} profile`);
+    }
+
+    function clearAllPetsData() {
+      state = createInitialState();
+      saveState();
+      renderAll();
+      showToast('All pet data cleared');
+    }
+
+    // Initialize application on load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      if (state.pets && state.pets.length > 0) {
+        switchTab(state.activeTab || 'quick-log');
+      }
+    });
+  </script>
+</body>
+</html>
