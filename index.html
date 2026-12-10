@@ -153,6 +153,16 @@
           <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
           <span>Connecting...</span>
         </span>
+        <button
+          id="btn-account-switcher"
+          type="button"
+          onclick="openAccountModal()"
+          class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream hover:bg-sage-50 text-ink border border-sage-200 shadow-sm transition active:scale-95"
+          title="Switch or sign in with an email account"
+        >
+          <span>✉️</span>
+          <span id="active-account-label" class="max-w-[120px] sm:max-w-[170px] truncate">Guest Local</span>
+        </button>
         <div id="pet-switcher" class="flex items-center gap-1.5" role="tablist" aria-label="Select Pet"></div>
         <button
           id="btn-add-pet"
@@ -723,11 +733,87 @@
 
     <!-- Footer -->
     <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 border-t border-sage-200/70 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted no-print">
-      <span>PawPulse MVP • Local-First Multi-Species Pet Wellness</span>
-      <button type="button" onclick="clearAllPetsData()" class="text-ink-light hover:text-terracotta-600 underline underline-offset-2">
-        Reset All Data
-      </button>
+      <span id="footer-account-summary">PawPulse MVP • Local-First Multi-Species Pet Wellness</span>
+      <div class="flex items-center gap-4">
+        <button type="button" onclick="openAccountModal()" class="text-sage-700 hover:text-sage-800 font-medium underline underline-offset-2">
+          Manage Email Account
+        </button>
+        <button type="button" onclick="clearAllPetsData()" class="text-ink-light hover:text-terracotta-600 underline underline-offset-2">
+          Reset Account Data
+        </button>
+      </div>
     </footer>
+
+  <!-- MODAL: Local Email-Profile Account Manager -->
+  <div id="account-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/40 backdrop-blur-xs p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 border border-sage-200 shadow-float space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sage-100 text-sage-700 border border-sage-200">
+            Browser Email Profiles
+          </span>
+          <h3 id="account-modal-title" class="font-display font-bold text-lg text-ink mt-1">Email Account & Profile Switcher</h3>
+        </div>
+        <button type="button" onclick="closeAccountModal()" class="p-1.5 rounded-xl hover:bg-cream-subtle text-ink-muted" aria-label="Close account modal">✕</button>
+      </div>
+
+      <p class="text-xs text-ink-muted leading-relaxed bg-cream p-3.5 rounded-2xl border border-sage-200/70">
+        Enter any email address to create a local browser account or sign back into an existing one. Each email gets its own isolated pet profiles, quick logs, vaccine vault, and trends stored in this browser.
+      </p>
+
+      <form onsubmit="handleEmailAccountSubmit(event)" class="space-y-3">
+        <div>
+          <label for="account-email-input" class="block text-xs font-semibold text-ink-muted mb-1">Email Address *</label>
+          <input
+            id="account-email-input"
+            type="email"
+            required
+            placeholder="e.g., pratesh@example.com"
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400 text-ink placeholder:text-ink-light"
+          />
+        </div>
+        <div>
+          <label for="account-display-name-input" class="block text-xs font-semibold text-ink-muted mb-1">Caregiver / Account Label (optional)</label>
+          <input
+            id="account-display-name-input"
+            type="text"
+            placeholder="e.g., Pratesh, Mom, Family Caregiver"
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400 text-ink placeholder:text-ink-light"
+          />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button
+            type="button"
+            onclick="signOutEmailAccount()"
+            class="mr-auto px-3.5 py-2 rounded-xl text-xs font-semibold text-terracotta-600 hover:bg-terracotta-100/70 transition"
+          >
+            Sign Out to Guest
+          </button>
+          <button
+            type="button"
+            onclick="closeAccountModal()"
+            class="px-3.5 py-2 rounded-xl text-xs font-semibold text-ink-muted hover:bg-cream-subtle transition"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sage-500 hover:bg-sage-600 text-white shadow-sm transition active:scale-95"
+          >
+            Continue with Email
+          </button>
+        </div>
+      </form>
+
+      <div class="space-y-2 pt-3 border-t border-sage-100">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-ink-muted">Saved Browser Accounts</span>
+          <span id="saved-accounts-count" class="text-[11px] text-ink-light"></span>
+        </div>
+        <div id="saved-accounts-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL: Add / Edit Pet Profile -->
   <div id="pet-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/40 backdrop-blur-xs p-4 no-print" role="dialog" aria-modal="true">
@@ -842,7 +928,9 @@
         ? 'bg-sage-500'
         : status === 'saving'
           ? 'bg-amber-400 animate-pulse'
-          : 'bg-terracotta-500';
+          : status === 'local'
+            ? 'bg-sage-400'
+            : 'bg-terracotta-500';
       badge.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor}"></span><span>${label}</span>`;
     }
 
@@ -861,17 +949,17 @@
             petsJson: JSON.stringify(currentState.pets || []),
             updatedAt: new Date().toISOString()
           });
-          updateSyncBadge('synced', 'Cloud Saved');
+          updateSyncBadge('synced', 'Cloud + Device Saved');
         } catch (err) {
           console.error('Cloud save error:', err);
-          updateSyncBadge('error', 'Sync Retry');
+          updateSyncBadge('local', 'Saved on Device');
         }
       }, 250);
     };
 
     async function initCloudStorage() {
       if (!firebaseConfig) {
-        updateSyncBadge('error', 'Offline Mode');
+        updateSyncBadge('local', 'Saved on Device');
         return;
       }
 
@@ -901,31 +989,34 @@
               if (snapshot.exists()) {
                 const data = snapshot.data();
                 const parsedPets = data.petsJson ? JSON.parse(data.petsJson) : [];
-                if (typeof window.applyRemoteCloudState === 'function') {
+                if (parsedPets.length > 0 && typeof window.applyRemoteCloudState === 'function') {
                   window.applyRemoteCloudState({
                     activePetId: data.activePetId || (parsedPets[0] ? parsedPets[0].id : null),
                     activeTab: data.activeTab || 'quick-log',
                     logFilter: data.logFilter || 'All',
                     pets: parsedPets
                   });
+                } else if (window.getCurrentLocalState && window.getCurrentLocalState().pets.length > 0) {
+                  // Push local device pets up to cloud if cloud is empty
+                  window.cloudSaveState(window.getCurrentLocalState());
                 }
               } else {
-                // First-time cloud init: push current state if any exists
+                // First-time cloud init: push current local device state if any exists
                 if (window.getCurrentLocalState) {
                   window.cloudSaveState(window.getCurrentLocalState());
                 }
               }
-              updateSyncBadge('synced', 'Cloud Saved');
+              updateSyncBadge('synced', 'Cloud + Device Saved');
             },
             (error) => {
               console.error('Cloud listener error:', error);
-              updateSyncBadge('error', 'Sync Issue');
+              updateSyncBadge('local', 'Saved on Device');
             }
           );
         });
       } catch (err) {
         console.error('Cloud init failed:', err);
-        updateSyncBadge('error', 'Offline');
+        updateSyncBadge('local', 'Saved on Device');
       }
     }
 
@@ -935,9 +1026,10 @@
   <script>
     /**
      * =========================================================================
-     * PAWPULSE MULTI-SPECIES CONFIG, EMPTY DEFAULT STATE & CLOUD PERSISTENCE
+     * PAWPULSE MULTI-SPECIES CONFIG, EMPTY DEFAULT STATE & DUAL PERSISTENCE
      * =========================================================================
      */
+    const LOCAL_STORAGE_KEY = 'pawpulse_mvp_state_v1';
     const SPECIES_CONFIG = {
       'Dog': {
         avatars: ['🐕', '🦮', '🐩', '🐶', '🦴'],
@@ -1069,19 +1161,346 @@
       };
     }
 
+    /**
+     * =========================================================================
+     * OPTION 2: LOCAL EMAIL-PROFILE ACCOUNTS (ISOLATED PER-EMAIL BUCKETS)
+     * =========================================================================
+     */
+    const ACCOUNTS_INDEX_KEY = 'pawpulse_local_accounts_v1';
+    const SESSION_KEY = 'pawpulse_active_session_v1';
+    const GUEST_ACCOUNT_KEY = 'guest-local';
+
+    let currentAccountEmail = null; // null = Guest Local bucket; string = normalized email
     let state = createInitialState();
+
+    function normalizeEmail(rawEmail) {
+      return String(rawEmail || '').trim().toLowerCase();
+    }
+
+    function getAccountStorageKey(emailOrNull) {
+      const normalized = normalizeEmail(emailOrNull);
+      const bucketId = normalized || GUEST_ACCOUNT_KEY;
+      return `pawpulse_account_bucket_v1::${encodeURIComponent(bucketId)}`;
+    }
+
+    function loadAccountsRegistry() {
+      try {
+        const raw = localStorage.getItem(ACCOUNTS_INDEX_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        console.error('Failed to read accounts registry:', err);
+        return [];
+      }
+    }
+
+    function saveAccountsRegistry(accounts) {
+      try {
+        localStorage.setItem(ACCOUNTS_INDEX_KEY, JSON.stringify(accounts));
+      } catch (err) {
+        console.error('Failed to save accounts registry:', err);
+      }
+    }
+
+    function upsertAccountMeta(email, displayName = '') {
+      const normalized = normalizeEmail(email);
+      if (!normalized) return;
+      const registry = loadAccountsRegistry();
+      const existing = registry.find(acc => acc.email === normalized);
+      const nowIso = new Date().toISOString();
+
+      if (existing) {
+        existing.lastActiveAt = nowIso;
+        if (displayName && displayName.trim()) {
+          existing.displayName = displayName.trim();
+        }
+      } else {
+        registry.unshift({
+          email: normalized,
+          displayName: (displayName || '').trim() || normalized.split('@')[0],
+          createdAt: nowIso,
+          lastActiveAt: nowIso
+        });
+      }
+
+      registry.sort((a, b) => new Date(b.lastActiveAt) - new Date(a.lastActiveAt));
+      saveAccountsRegistry(registry);
+    }
+
+    function loadSessionEmail() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && parsed.email ? normalizeEmail(parsed.email) : null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function persistSessionEmail(emailOrNull) {
+      try {
+        const normalized = normalizeEmail(emailOrNull);
+        if (normalized) {
+          localStorage.setItem(SESSION_KEY, JSON.stringify({ email: normalized }));
+        } else {
+          localStorage.removeItem(SESSION_KEY);
+        }
+      } catch (err) {
+        console.error('Failed to persist session email:', err);
+      }
+    }
+
+    function loadAccountStateFromStorage(emailOrNull) {
+      const storageKey = getAccountStorageKey(emailOrNull);
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (!raw) {
+          return createInitialState();
+        }
+        const parsed = JSON.parse(raw);
+        const pets = Array.isArray(parsed.pets) ? parsed.pets : [];
+        return {
+          activePetId: parsed.activePetId || (pets[0] ? pets[0].id : null),
+          activeTab: parsed.activeTab || 'quick-log',
+          logFilter: parsed.logFilter || 'All',
+          pets
+        };
+      } catch (err) {
+        console.error('Failed to load local account bucket:', err);
+        return createInitialState();
+      }
+    }
+
+    function saveAccountStateToStorage(emailOrNull, stateObj) {
+      const storageKey = getAccountStorageKey(emailOrNull);
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({
+          activePetId: stateObj.activePetId || null,
+          activeTab: stateObj.activeTab || 'quick-log',
+          logFilter: stateObj.logFilter || 'All',
+          pets: Array.isArray(stateObj.pets) ? stateObj.pets : [],
+          updatedAt: new Date().toISOString()
+        }));
+      } catch (err) {
+        console.error('Failed to save local account bucket:', err);
+        showToast('Browser storage quota reached; changes may not persist.', 'error');
+      }
+    }
+
+    function updateAccountHeaderUI() {
+      const labelEl = document.getElementById('active-account-label');
+      const footerSummaryEl = document.getElementById('footer-account-summary');
+      const registry = loadAccountsRegistry();
+      const activeMeta = currentAccountEmail
+        ? registry.find(a => a.email === currentAccountEmail)
+        : null;
+
+      if (labelEl) {
+        if (currentAccountEmail) {
+          labelEl.textContent = activeMeta && activeMeta.displayName
+            ? `${activeMeta.displayName} (${currentAccountEmail})`
+            : currentAccountEmail;
+        } else {
+          labelEl.textContent = 'Guest Local';
+        }
+      }
+
+      if (footerSummaryEl) {
+        footerSummaryEl.textContent = currentAccountEmail
+          ? `PawPulse MVP • Account: ${currentAccountEmail} (Isolated Browser Storage)`
+          : 'PawPulse MVP • Guest Local Storage (Sign in with email for separate account buckets)';
+      }
+    }
+
+    function openAccountModal() {
+      const modal = document.getElementById('account-modal');
+      if (!modal) return;
+      const emailInput = document.getElementById('account-email-input');
+      const nameInput = document.getElementById('account-display-name-input');
+      const registry = loadAccountsRegistry();
+      const activeMeta = currentAccountEmail
+        ? registry.find(a => a.email === currentAccountEmail)
+        : null;
+
+      if (emailInput) emailInput.value = currentAccountEmail || '';
+      if (nameInput) nameInput.value = activeMeta && activeMeta.displayName ? activeMeta.displayName : '';
+
+      renderSavedAccountsList();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (emailInput) emailInput.focus();
+    }
+
+    function closeAccountModal() {
+      const modal = document.getElementById('account-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderSavedAccountsList() {
+      const listEl = document.getElementById('saved-accounts-list');
+      const countEl = document.getElementById('saved-accounts-count');
+      if (!listEl) return;
+
+      const accounts = loadAccountsRegistry();
+      if (countEl) {
+        countEl.textContent = `${accounts.length} email ${accounts.length === 1 ? 'account' : 'accounts'}`;
+      }
+
+      if (accounts.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-3 rounded-2xl bg-cream border border-dashed border-sage-200 text-xs text-ink-muted text-center">
+            No email accounts created in this browser yet. Type an email above to create your first account.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = accounts.map(acc => {
+        const isCurrent = currentAccountEmail === acc.email;
+        const bucketState = loadAccountStateFromStorage(acc.email);
+        const petCount = (bucketState.pets || []).length;
+
+        return `
+          <div class="p-3 rounded-2xl border flex items-center justify-between gap-2.5 ${
+            isCurrent ? 'bg-sage-50 border-sage-400' : 'bg-cream border-sage-200/70'
+          }">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-ink truncate">${escapeHtml(acc.email)}</span>
+                ${isCurrent ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sage-500 text-white shrink-0">Active</span>` : ''}
+              </div>
+              <p class="text-[11px] text-ink-muted truncate">
+                ${escapeHtml(acc.displayName || 'Caregiver')} • ${petCount} ${petCount === 1 ? 'pet' : 'pets'} saved
+              </p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${!isCurrent ? `
+                <button
+                  type="button"
+                  onclick="switchToEmailAccount('${escapeHtml(acc.email)}')"
+                  class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-sage-100 text-sage-700 border border-sage-200 transition"
+                >
+                  Switch
+                </button>
+              ` : ''}
+              <button
+                type="button"
+                onclick="deleteEmailAccount('${escapeHtml(acc.email)}')"
+                class="px-2 py-1.5 rounded-xl text-xs font-semibold text-ink-light hover:text-terracotta-600 hover:bg-terracotta-100/70 transition"
+                title="Remove this email account and its local data"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleEmailAccountSubmit(event) {
+      event.preventDefault();
+      const emailInput = document.getElementById('account-email-input');
+      const nameInput = document.getElementById('account-display-name-input');
+      const normalized = normalizeEmail(emailInput ? emailInput.value : '');
+      const displayName = nameInput ? nameInput.value.trim() : '';
+
+      if (!normalized) {
+        showToast('Please enter a valid email address.', 'error');
+        return;
+      }
+
+      const existedBefore = loadAccountsRegistry().some(a => a.email === normalized);
+      upsertAccountMeta(normalized, displayName);
+      switchToEmailAccount(normalized, !existedBefore);
+      closeAccountModal();
+    }
+
+    function switchToEmailAccount(email, isNewAccount = false) {
+      const normalized = normalizeEmail(email);
+      if (!normalized) return;
+
+      // Flush current account bucket before switching
+      saveAccountStateToStorage(currentAccountEmail, state);
+
+      currentAccountEmail = normalized;
+      persistSessionEmail(normalized);
+      upsertAccountMeta(normalized);
+
+      state = loadAccountStateFromStorage(normalized);
+      saveAccountStateToStorage(normalized, state);
+
+      updateAccountHeaderUI();
+      renderAll();
+      if (state.pets && state.pets.length > 0) {
+        switchTab(state.activeTab || 'quick-log', true);
+      }
+
+      showToast(
+        isNewAccount
+          ? `Created local account for ${normalized}`
+          : `Signed in as ${normalized}`
+      );
+    }
+
+    function signOutEmailAccount() {
+      saveAccountStateToStorage(currentAccountEmail, state);
+      currentAccountEmail = null;
+      persistSessionEmail(null);
+      state = loadAccountStateFromStorage(null);
+
+      updateAccountHeaderUI();
+      closeAccountModal();
+      renderAll();
+      if (state.pets && state.pets.length > 0) {
+        switchTab(state.activeTab || 'quick-log', true);
+      }
+      showToast('Signed out to Guest Local profile');
+    }
+
+    function deleteEmailAccount(email) {
+      const normalized = normalizeEmail(email);
+      const updatedRegistry = loadAccountsRegistry().filter(a => a.email !== normalized);
+      saveAccountsRegistry(updatedRegistry);
+
+      try {
+        localStorage.removeItem(getAccountStorageKey(normalized));
+      } catch (err) {
+        console.error('Failed to delete account bucket:', err);
+      }
+
+      if (currentAccountEmail === normalized) {
+        currentAccountEmail = null;
+        persistSessionEmail(null);
+        state = loadAccountStateFromStorage(null);
+        updateAccountHeaderUI();
+        renderAll();
+      } else {
+        renderSavedAccountsList();
+      }
+      showToast(`Removed local account ${normalized}`);
+    }
 
     window.getCurrentLocalState = function() {
       return state;
     };
 
     window.applyRemoteCloudState = function(remoteState) {
+      // Remote cloud snapshot only applies if the active bucket is still empty
+      const hasLocalPets = Array.isArray(state.pets) && state.pets.length > 0;
+      const remotePets = Array.isArray(remoteState.pets) ? remoteState.pets : [];
+      if (hasLocalPets || remotePets.length === 0) {
+        return;
+      }
       state = {
-        activePetId: remoteState.activePetId,
+        activePetId: remoteState.activePetId || remotePets[0].id,
         activeTab: remoteState.activeTab || state.activeTab || 'quick-log',
         logFilter: remoteState.logFilter || state.logFilter || 'All',
-        pets: Array.isArray(remoteState.pets) ? remoteState.pets : []
+        pets: remotePets
       };
+      saveState();
       renderAll();
       if (state.pets.length > 0) {
         switchTab(state.activeTab, true);
@@ -1089,6 +1508,7 @@
     };
 
     function saveState() {
+      saveAccountStateToStorage(currentAccountEmail, state);
       if (typeof window.cloudSaveState === 'function') {
         window.cloudSaveState(state);
       }
@@ -2517,14 +2937,24 @@
       state = createInitialState();
       saveState();
       renderAll();
-      showToast('All pet data cleared');
+      showToast(
+        currentAccountEmail
+          ? `Cleared all pet data for ${currentAccountEmail}`
+          : 'All guest pet data cleared'
+      );
     }
 
-    // Initialize application on load
+    // Initialize application on load from local email account bucket
     window.addEventListener('DOMContentLoaded', () => {
+      currentAccountEmail = loadSessionEmail();
+      if (currentAccountEmail) {
+        upsertAccountMeta(currentAccountEmail);
+      }
+      state = loadAccountStateFromStorage(currentAccountEmail);
+      updateAccountHeaderUI();
       renderAll();
       if (state.pets && state.pets.length > 0) {
-        switchTab(state.activeTab || 'quick-log');
+        switchTab(state.activeTab || 'quick-log', true);
       }
     });
   </script>
