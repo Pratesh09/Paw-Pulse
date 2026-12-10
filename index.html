@@ -132,6 +132,27 @@
       animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
+    /* Dedicated modal backdrop & dialog layers so background controls never bleed through */
+    .pawpulse-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: rgba(30, 45, 36, 0.62);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    .pawpulse-dialog {
+      background-color: #FFFFFF;
+      color: #1E2D24;
+      position: relative;
+      z-index: 65;
+      isolation: isolate;
+    }
+
     @media print {
       body {
         background: #FFFFFF !important;
@@ -983,8 +1004,8 @@
   </footer>
 
   <!-- MODAL 1: LOCAL EMAIL-PROFILE ACCOUNTS -->
-  <div id="account-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-ink/45 backdrop-blur-xs p-0 sm:p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
-    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-5 sm:p-6 border border-sage-200 shadow-float space-y-4 sm:space-y-5 max-h-[90vh] overflow-y-auto mobile-modal-scroll">
+  <div id="account-modal" class="pawpulse-backdrop hidden items-end sm:items-center justify-center p-0 sm:p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
+    <div class="pawpulse-dialog bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-5 sm:p-6 border border-sage-200 shadow-float space-y-4 sm:space-y-5 max-h-[90vh] overflow-y-auto mobile-modal-scroll my-auto">
       <div class="sticky top-0 bg-white/95 backdrop-blur-xs pb-2 z-10 flex items-center justify-between border-b border-sage-100">
         <div class="min-w-0">
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sage-100 text-sage-700 border border-sage-200">
@@ -1053,143 +1074,143 @@
   </div>
 
   <!-- MODAL 2: ADD / EDIT PET PROFILE -->
-  <div id="pet-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-ink/45 backdrop-blur-xs p-0 sm:p-4 no-print" role="dialog" aria-modal="true">
-    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-5 sm:p-6 border border-sage-200 shadow-float space-y-4 max-h-[90vh] overflow-y-auto mobile-modal-scroll">
-      <div class="sticky top-0 bg-white/95 backdrop-blur-xs pb-2 z-10 flex items-center justify-between border-b border-sage-100">
-        <h3 id="pet-modal-title" class="font-display font-bold text-lg text-ink">Add New Pet</h3>
-        <button type="button" onclick="closePetModal()" class="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl hover:bg-cream-subtle text-ink-muted">✕</button>
+  <div id="pet-modal" class="pawpulse-backdrop hidden items-end sm:items-center justify-center p-0 sm:p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="pet-modal-title">
+    <div class="pawpulse-dialog bg-white rounded-t-3xl sm:rounded-3xl max-w-xl w-full p-5 sm:p-6 border border-sage-200 shadow-float space-y-4 max-h-[90vh] overflow-y-auto mobile-modal-scroll my-auto">
+      <div class="sticky top-0 bg-white/95 backdrop-blur-xs pb-2.5 z-10 flex items-center justify-between border-b border-sage-100">
+        <div>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sage-100 text-sage-700 border border-sage-200">
+            Pet Profile
+          </span>
+          <h3 id="pet-modal-title" class="font-display font-bold text-lg text-ink mt-0.5">Add New Pet</h3>
+        </div>
+        <button type="button" onclick="closePetModal()" class="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl hover:bg-cream-subtle text-ink-muted" aria-label="Close modal">✕</button>
       </div>
-              </div>
 
-              <div>
-                <label for="routine-focus-input" class="block text-xs font-semibold text-ink-muted mb-1">Routine Focus / Goal (optional)</label>
-                <input
-                  id="routine-focus-input"
-                  type="text"
-                  placeholder="e.g., Weight control, puppy/kitten structure, calm evening"
-                  class="w-full px-3 py-2 rounded-xl text-xs bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400"
-                />
-              </div>
+      <form onsubmit="handleSavePetProfile(event)" class="space-y-3.5">
+        <input type="hidden" id="pet-edit-id" />
+        <input type="hidden" id="pet-avatar" value="🐕" />
+        <input type="hidden" id="pet-photo-data" value="" />
 
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="runRoutineGenerator()" class="flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-sage-500 hover:bg-sage-600 text-white shadow-sm transition active:scale-95">
-                  Generate Routine
-                </button>
-                <button type="button" onclick="saveGeneratedRoutineToVetNotes()" class="px-3 py-2.5 rounded-xl text-xs font-semibold bg-cream hover:bg-sage-100 text-sage-700 border border-sage-200 transition" title="Save routine into Vet Visit Notes">
-                  Save Note
-                </button>
-              </div>
+        <div>
+          <label class="block text-xs font-semibold text-ink-muted mb-1.5">Avatar Icon or Optional Photo</label>
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div id="avatar-emoji-picker" class="flex flex-wrap gap-2"></div>
+            <div class="flex items-center gap-2">
+              <label for="pet-photo-input" class="cursor-pointer min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-cream hover:bg-sage-100 text-sage-700 border border-sage-200 transition">
+                <span>📷</span>
+                <span>Photo</span>
+              </label>
+              <input id="pet-photo-input" type="file" accept="image/*" onchange="handlePetPhotoUpload(event)" class="sr-only" />
+              <button id="btn-clear-pet-photo" type="button" onclick="clearPetPhoto()" class="hidden min-h-[40px] px-2.5 py-1.5 rounded-xl text-xs font-semibold text-terracotta-600 hover:bg-terracotta-100/70 transition">
+                Remove
+              </button>
             </div>
-
-            <div id="routine-result-box" class="p-3.5 rounded-2xl bg-cream border border-sage-200/80 text-xs space-y-2 min-h-[140px]">
-              <p class="text-ink-muted italic">Click “Generate Routine” to build a morning, afternoon, evening, and night care schedule.</p>
-            </div>
+          </div>
+          <div id="pet-photo-preview-row" class="hidden mt-2.5 p-2.5 rounded-2xl bg-cream border border-sage-200 flex items-center gap-3">
+            <img id="pet-photo-preview-img" alt="Pet profile photo preview" class="w-12 h-12 rounded-xl object-cover border border-sage-200 bg-white shrink-0" />
+            <span id="pet-photo-preview-label" class="text-xs text-ink-muted truncate">Custom photo attached</span>
           </div>
         </div>
 
-        <!-- Tool 4: Lens Vision Scan (Google Lens-Style Photo & Camera AI) -->
-        <div id="lens-vision-card" class="bg-white rounded-3xl p-5 sm:p-6 border border-sage-200/90 shadow-soft space-y-5">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-sage-100">
-            <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-2xl bg-sage-100 border border-sage-200 flex items-center justify-center text-xl shrink-0">
-                📸
-              </div>
-              <div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <h3 class="font-display font-bold text-lg text-ink">Lens Vision Scan</h3>
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sage-100 text-sage-700 border border-sage-200">
-                    Camera &amp; Photo AI
-                  </span>
-                </div>
-                <p class="text-xs sm:text-sm text-ink-muted">
-                  Snap a live photo or upload an image of food labels, meds/vaccines, coat/skin, or habitat/tank/stool snapshots for a species-aware breakdown.
-                </p>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-              <button
-                id="btn-toggle-camera"
-                type="button"
-                onclick="toggleLensCamera()"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream hover:bg-sage-100 text-sage-700 border border-sage-200 transition active:scale-95"
-              >
-                <span>📷</span>
-                <span id="camera-btn-label">Open Camera</span>
-              </button>
-
-              <label
-                for="lens-file-input"
-                class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream hover:bg-cream-subtle text-ink border border-sage-200 transition active:scale-95"
-              >
-                <span>🖼️</span>
-                <span>Upload Photo</span>
-              </label>
-              <input
-                id="lens-file-input"
-                type="file"
-                accept="image/*"
-                onchange="handleLensFileUpload(event)"
-                class="sr-only"
-              />
-            </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="pet-name" class="block text-xs font-semibold text-ink-muted mb-1">Pet Name *</label>
+            <input id="pet-name" type="text" required placeholder="e.g., Milo, Luna, Zuzu" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400 text-ink" />
           </div>
-
-          <!-- Live Camera Stream Container (Hidden until opened) -->
-          <div id="lens-camera-panel" class="hidden p-4 rounded-2xl bg-cream border border-sage-200 space-y-3">
-            <div class="relative rounded-2xl overflow-hidden bg-ink max-w-md mx-auto aspect-video flex items-center justify-center">
-              <video id="lens-video-stream" autoplay playsinline muted class="w-full h-full object-cover"></video>
-            </div>
-            <div class="flex flex-wrap items-center justify-center gap-2.5">
-              <button
-                type="button"
-                onclick="captureLensPhoto()"
-                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sage-500 hover:bg-sage-600 text-white shadow-sm transition active:scale-95"
-              >
-                <span>⭕ Snap Photo</span>
-              </button>
-              <button
-                type="button"
-                onclick="stopLensCamera()"
-                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-ink-muted hover:bg-cream-subtle border border-sage-200 transition"
-              >
-                Close Camera
-              </button>
-            </div>
+          <div>
+            <label for="pet-species" class="block text-xs font-semibold text-ink-muted mb-1">Species *</label>
+            <select id="pet-species" onchange="handleSpeciesChange(null, false)" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400 text-ink">
+              <option value="Dog">Dog</option>
+              <option value="Cat">Cat</option>
+              <option value="Bird">Bird</option>
+              <option value="Rabbit">Rabbit</option>
+              <option value="Small Mammal">Small Mammal</option>
+              <option value="Reptile">Reptile</option>
+              <option value="Fish &amp; Aquatics">Fish &amp; Aquatics</option>
+              <option value="Ferret &amp; Exotics">Ferret &amp; Exotics</option>
+            </select>
           </div>
+        </div>
 
-          <canvas id="lens-capture-canvas" class="hidden"></canvas>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="pet-breed" class="block text-xs font-semibold text-ink-muted mb-1">Breed / Morph / Variety *</label>
+            <input id="pet-breed" list="breed-suggestions" type="text" required placeholder="e.g., Beagle, Cockatiel" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400 text-ink" />
+            <datalist id="breed-suggestions"></datalist>
+          </div>
+          <div>
+            <label for="pet-sex-status" class="block text-xs font-semibold text-ink-muted mb-1">Sex / Status</label>
+            <select id="pet-sex-status" class="w-full min-h-[44px] px-3 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400 text-ink">
+              <option value="Neutered Male">Neutered Male</option>
+              <option value="Spayed Female">Spayed Female</option>
+              <option value="Intact Male">Intact Male</option>
+              <option value="Intact Female">Intact Female</option>
+              <option value="Unknown / Juvenile">Unknown / Juvenile</option>
+            </select>
+          </div>
+          <div>
+            <label for="pet-dob" class="block text-xs font-semibold text-ink-muted mb-1">Birth Date / DOB</label>
+            <input id="pet-dob" type="date" onchange="syncAgeFromDob()" class="w-full min-h-[44px] px-3 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400 text-ink" />
+          </div>
+        </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <!-- Left Column: Image Preview + Scan Controls -->
-            <form onsubmit="runLensVisionScan(event)" class="lg:col-span-6 space-y-3.5">
-              <!-- Conditional Preview Box: Only shows image when an image is captured/uploaded -->
-              <div id="lens-preview-empty" class="p-6 rounded-2xl bg-cream border border-dashed border-sage-300 text-center space-y-1.5">
-                <p class="text-2xl">🔍</p>
-                <p class="text-xs sm:text-sm font-semibold text-ink">No photo selected yet</p>
-                <p class="text-xs text-ink-muted">Click <strong>Open Camera</strong> or <strong>Upload Photo</strong> to preview and scan an image.</p>
-              </div>
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+          <div>
+            <label for="pet-age" class="block text-xs font-semibold text-ink-muted mb-1">Age (yrs) *</label>
+            <input id="pet-age" type="number" inputmode="decimal" step="0.1" min="0" required value="1.0" class="w-full min-h-[44px] px-3 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400 text-ink" />
+          </div>
+          <div>
+            <label for="pet-weight" class="block text-xs font-semibold text-ink-muted mb-1">Weight *</label>
+            <input id="pet-weight" type="number" inputmode="decimal" step="0.01" min="0.01" required placeholder="e.g., 12.4" class="w-full min-h-[44px] px-3 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400 text-ink" />
+          </div>
+          <div>
+            <label for="pet-weight-unit" class="block text-xs font-semibold text-ink-muted mb-1">Unit</label>
+            <select id="pet-weight-unit" class="w-full min-h-[44px] px-2.5 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400 text-ink">
+              <option value="kg">kg</option>
+              <option value="lbs">lbs</option>
+              <option value="g">g</option>
+            </select>
+          </div>
+        </div>
 
-              <div id="lens-preview-active" class="hidden p-3 rounded-2xl bg-cream border border-sage-200 space-y-2.5">
-                <div class="relative rounded-2xl overflow-hidden bg-white border border-sage-200 max-h-64 flex items-center justify-center">
-                  <img id="lens-preview-img" alt="Selected photo preview for PawPulse Lens Vision Scan" class="max-h-64 w-full object-contain" />
-                </div>
-                <div class="flex items-center justify-between gap-2 text-xs text-ink-muted">
-                  <span id="lens-image-meta" class="truncate font-medium"></span>
-                  <button type="button" onclick="clearLensImage()" class="text-terracotta-600 hover:underline font-semibold shrink-0">
-                    Remove Photo
-                  </button>
-                </div>
-              </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="pet-microchip" class="block text-xs font-semibold text-ink-muted mb-1">Microchip / Band / Tank ID</label>
+            <input id="pet-microchip" type="text" placeholder="e.g., 985-112-0091827" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400 text-ink" />
+          </div>
+          <div>
+            <label for="pet-allergies-input" class="block text-xs font-semibold text-ink-muted mb-1">Allergies (comma separated)</label>
+            <input id="pet-allergies-input" type="text" placeholder="e.g., Chicken, Dust, Cedar" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400 text-ink" />
+          </div>
+        </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label for="lens-scan-category" class="block text-xs font-semibold text-ink-muted mb-1">Scan Category</label>
-                  <select id="lens-scan-category" class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400">
-                    <option value="Food & Treat Label">Food &amp; Treat Label</option>
-                    <option value="Medication / Vaccine Label">Medication or Vaccine Label</option>
-                    <option value="Coat, Skin, Ear or Eye">Coat, Skin, Ear or Eye Check</option>
-                    <option value="Habitat, Tank or Litter">Habitat, Tank or Litter / Stool</option>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="pet-meds-input" class="block text-xs font-semibold text-ink-muted mb-1">Current Medications (comma separated)</label>
+            <input id="pet-meds-input" type="text" placeholder="e.g., Apoquel 5.4mg daily, Heartgard monthly" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400 text-ink" />
+          </div>
+          <div>
+            <label for="pet-care-notes-input" class="block text-xs font-semibold text-ink-muted mb-1">Vet / Care Notes</label>
+            <input id="pet-care-notes-input" type="text" placeholder="e.g., Calm at vet, prefers quiet room or basking spot" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl text-sm bg-cream border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-400 text-ink" />
+          </div>
+        </div>
+
+        <div class="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-sage-100">
+          <button id="btn-delete-pet" type="button" onclick="handleDeleteCurrentPet()" class="hidden min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold text-terracotta-600 hover:bg-terracotta-100/70 transition">
+            Delete Pet
+          </button>
+          <div class="flex items-center gap-2 sm:ml-auto">
+            <button type="button" onclick="closePetModal()" class="flex-1 sm:flex-initial min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold text-ink-muted hover:bg-cream-subtle">Cancel</button>
+            <button type="submit" class="flex-1 sm:flex-initial min-h-[44px] px-5 py-2 rounded-xl text-sm font-semibold bg-sage-500 hover:bg-sage-600 text-white shadow-sm">Save Pet</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: VET SUMMARY EXPORT MODAL -->
+  <div id="vet-export-modal" class="pawpulse-backdrop hidden items-end sm:items-center justify-center p-0 sm:p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="vet-export-modal-title">
+    <div class="pawpulse-dialog bg-white rounded-t-3xl sm:rounded-3xl max-w-2xl w-full p-5 sm:p-6 border border-sage-200 shadow-float space-y-4 max-h-[90vh] overflow-y-auto mobile-modal-scroll my-auto">
                   </select>
                 </div>
                 <div>
@@ -2078,16 +2099,20 @@
       today.setHours(0, 0, 0, 0);
       const overdueCount = (pet.vaccines || []).filter(v => new Date(`${v.dueDate}T00:00:00`) < today).length;
       const allergiesList = (pet.allergies || []).filter(a => (typeof a === 'string' ? a : a.allergen) !== 'None known');
+      const avatarVisual = pet.photoData
+        ? `<img src="${escapeHtml(pet.photoData)}" alt="${escapeHtml(pet.name)}" class="w-full h-full object-cover rounded-3xl" />`
+        : escapeHtml(pet.avatar);
 
       hero.innerHTML = `
         <div class="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0">
-          <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-3xl bg-sage-100 border border-sage-200 flex items-center justify-center text-3xl sm:text-4xl shrink-0 shadow-inner">
-            ${escapeHtml(pet.avatar)}
+          <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-3xl bg-sage-100 border border-sage-200 flex items-center justify-center text-3xl sm:text-4xl shrink-0 shadow-inner overflow-hidden">
+            ${avatarVisual}
           </div>
           <div class="space-y-1 min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <h1 class="font-display font-extrabold text-xl sm:text-2xl text-ink truncate">${escapeHtml(pet.name)}</h1>
               <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sage-100 text-sage-700 shrink-0">${escapeHtml(pet.species)}</span>
+              ${pet.sexStatus ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-cream border border-sage-200 text-ink-muted shrink-0">${escapeHtml(pet.sexStatus)}</span>` : ''}
               ${overdueCount > 0 ? `
                 <button type="button" onclick="switchTab('health-vault')" class="min-h-[28px] px-2.5 py-0.5 rounded-full text-xs font-semibold bg-terracotta-100 text-terracotta-600 transition shrink-0">
                   ${overdueCount} Vaccine Overdue
@@ -2980,127 +3005,58 @@
         '',
         'VACCINATIONS:',
         ...(pet.vaccines || []).map(v => `- ${v.name} (${v.dose || 'Dose 1'}): Given Age ${v.givenAge || 'N/A'}, Administered ${v.givenDate || 'N/A'}, Due ${v.dueDate} [${getVaccineStatus(v.dueDate).label}] | Lot: ${v.lotNumber || 'N/A'} | Clinic: ${v.clinic || 'N/A'}`),
-        '',
-        'PRESCRIPTIONS:',
-        ...(pet.prescriptions || []).map(rx => `- ${rx.name}${rx.dosage ? ` (${rx.dosage})` : ''}: ${rx.schedule}`),
-        '',
-        'RECENT LOGS:',
-        ...(pet.logs || []).slice(0, 8).map(l => `- [${l.category}] ${l.summary} (${new Date(l.timestamp).toLocaleString()})`)
-      ].join('\n');
-    }
+    function updatePetPhotoPreview(dataUrl, label = 'Custom photo attached') {
+      const hidden = document.getElementById('pet-photo-data');
+      const row = document.getElementById('pet-photo-preview-row');
+      const img = document.getElementById('pet-photo-preview-img');
+      const lbl = document.getElementById('pet-photo-preview-label');
+      const clearBtn = document.getElementById('btn-clear-pet-photo');
 
-    function openVetExportModal() {
-      const pet = getActivePet();
-      const modal = document.getElementById('vet-export-modal');
-      const area = document.getElementById('vet-export-textarea');
-      if (!pet || !modal || !area) return;
-      area.value = buildVetReportText(pet);
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeVetExportModal() {
-      const modal = document.getElementById('vet-export-modal');
-      if (!modal) return;
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function copyVetSummaryText() {
-      const pet = getActivePet();
-      if (!pet) return;
-      const text = buildVetReportText(pet);
-      const area = document.createElement('textarea');
-      area.value = text;
-      area.setAttribute('readonly', '');
-      area.style.position = 'absolute';
-      area.style.left = '-9999px';
-      document.body.appendChild(area);
-      area.select();
-      let ok = false;
-      try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
-      document.body.removeChild(area);
-
-      if (ok) {
-        showToast(`Copied ${pet.name}’s vet summary`);
-      } else if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text)
-          .then(() => showToast(`Copied ${pet.name}’s vet summary`))
-          .catch(() => showToast('Could not copy automatically.', 'error'));
+      if (hidden) hidden.value = dataUrl || '';
+      if (dataUrl) {
+        if (row) row.classList.remove('hidden');
+        if (img) img.src = dataUrl;
+        if (lbl) lbl.textContent = label;
+        if (clearBtn) clearBtn.classList.remove('hidden');
       } else {
-        showToast('Could not copy automatically.', 'error');
+        if (row) row.classList.add('hidden');
+        if (img) img.removeAttribute('src');
+        if (clearBtn) clearBtn.classList.add('hidden');
       }
     }
 
-    function exportJsonBackup() {
-      const blob = new Blob([JSON.stringify({ account: currentAccountEmail || 'guest-local', ...state }, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `pawpulse-${currentAccountEmail || 'guest'}-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      showToast('Downloaded JSON backup');
-    }
-
-    /**
-     * =========================================================================
-     * 7. PET PROFILE MODAL
-     * =========================================================================
-     */
-    function handleSpeciesChange(selectedAvatar = null, preserveUnit = false) {
-      const species = document.getElementById('pet-species').value;
-      const meta = getSpeciesMeta(species);
-      if (!preserveUnit) {
-        document.getElementById('pet-weight-unit').value = meta.defaultUnit;
+    function handlePetPhotoUpload(event) {
+      const file = event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Please select a valid image file.', 'error');
+        return;
       }
-      const list = document.getElementById('breed-suggestions');
-      if (list) {
-        list.innerHTML = meta.breeds.map(b => `<option value="${escapeHtml(b)}"></option>`).join('');
-      }
-      updateAvatarPresets(selectedAvatar);
+      const reader = new FileReader();
+      reader.onload = () => {
+        updatePetPhotoPreview(reader.result, file.name);
+        showToast(`Attached photo ${file.name}`);
+      };
+      reader.onerror = () => {
+        showToast('Could not read pet photo.', 'error');
+      };
+      reader.readAsDataURL(file);
     }
 
-    function updateAvatarPresets(selectedAvatar = null) {
-      const species = document.getElementById('pet-species').value;
-      const meta = getSpeciesMeta(species);
-      const picker = document.getElementById('avatar-emoji-picker');
-      const hidden = document.getElementById('pet-avatar');
-      const active = selectedAvatar && meta.avatars.includes(selectedAvatar) ? selectedAvatar : meta.avatars[0];
-      hidden.value = active;
-
-      picker.innerHTML = meta.avatars.map(emoji => {
-        const sel = emoji === active;
-        return `
-          <button type="button" onclick="pickAvatarEmoji('${emoji}')" class="w-10 h-10 rounded-xl text-xl flex items-center justify-center border transition ${
-            sel ? 'bg-sage-100 border-sage-500 ring-2 ring-sage-300' : 'bg-cream border-sage-200 hover:bg-sage-50'
-          }">
-            ${emoji}
-          </button>
-        `;
-      }).join('');
-    }
-
-    function pickAvatarEmoji(emoji) {
-      document.getElementById('pet-avatar').value = emoji;
-      updateAvatarPresets(emoji);
-    }
-
-    function syncAgeFromDob() {
-      const dobVal = document.getElementById('pet-dob').value;
-      if (!dobVal) return;
-      const dobDate = new Date(`${dobVal}T00:00:00`);
-      if (Number.isNaN(dobDate.getTime())) return;
-      const years = Math.max(0, (Date.now() - dobDate.getTime()) / (1000 * 60 * 60 * 24 * 365.25));
-      document.getElementById('pet-age').value = years.toFixed(1);
+    function clearPetPhoto() {
+      const input = document.getElementById('pet-photo-input');
+      if (input) input.value = '';
+      updatePetPhotoPreview('', '');
     }
 
     function openPetModal(petId) {
       const modal = document.getElementById('pet-modal');
       const title = document.getElementById('pet-modal-title');
       const delBtn = document.getElementById('btn-delete-pet');
+
+      // Ensure other modals are closed so backdrops never stack
+      closeAccountModal();
+      closeVetExportModal();
 
       if (petId) {
         const pet = state.pets.find(p => p.id === petId);
@@ -3110,6 +3066,7 @@
         document.getElementById('pet-name').value = pet.name;
         document.getElementById('pet-species').value = pet.species;
         document.getElementById('pet-breed').value = pet.breed;
+        document.getElementById('pet-sex-status').value = pet.sexStatus || 'Neutered Male';
         document.getElementById('pet-dob').value = pet.dob || '';
         document.getElementById('pet-age').value = pet.age;
         document.getElementById('pet-weight').value = pet.weightKg;
@@ -3119,6 +3076,12 @@
           .filter(a => (typeof a === 'string' ? a : a.allergen) !== 'None known')
           .map(a => (typeof a === 'string' ? a : a.allergen))
           .join(', ');
+        document.getElementById('pet-meds-input').value = (pet.prescriptions || [])
+          .map(rx => rx.dosage ? `${rx.name} (${rx.dosage})` : rx.name)
+          .join(', ');
+        const latestNote = (pet.vetNotes && pet.vetNotes[0]) ? pet.vetNotes[0].summary : '';
+        document.getElementById('pet-care-notes-input').value = latestNote;
+        updatePetPhotoPreview(pet.photoData || '', pet.photoData ? `${pet.name}’s photo` : '');
         handleSpeciesChange(pet.avatar, true);
         delBtn.classList.remove('hidden');
       } else {
@@ -3127,17 +3090,23 @@
         document.getElementById('pet-name').value = '';
         document.getElementById('pet-species').value = 'Dog';
         document.getElementById('pet-breed').value = '';
+        document.getElementById('pet-sex-status').value = 'Neutered Male';
         document.getElementById('pet-dob').value = '';
         document.getElementById('pet-age').value = '1.0';
         document.getElementById('pet-weight').value = '';
         document.getElementById('pet-microchip').value = '';
         document.getElementById('pet-allergies-input').value = '';
+        document.getElementById('pet-meds-input').value = '';
+        document.getElementById('pet-care-notes-input').value = '';
+        clearPetPhoto();
         handleSpeciesChange(null, false);
         delBtn.classList.add('hidden');
       }
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      document.body.classList.add('overflow-hidden');
+      modal.scrollTop = 0;
       document.getElementById('pet-name').focus();
     }
 
@@ -3145,6 +3114,8 @@
       const modal = document.getElementById('pet-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+      const anyOpen = document.querySelector('.pawpulse-backdrop:not(.hidden)');
+      if (!anyOpen) document.body.classList.remove('overflow-hidden');
     }
 
     function handleSavePetProfile(event) {
@@ -3153,15 +3124,21 @@
       const name = document.getElementById('pet-name').value.trim();
       const species = document.getElementById('pet-species').value;
       const breed = document.getElementById('pet-breed').value.trim();
+      const sexStatus = document.getElementById('pet-sex-status').value;
       const dob = document.getElementById('pet-dob').value;
       const age = parseFloat(document.getElementById('pet-age').value);
       const weightKg = parseFloat(document.getElementById('pet-weight').value);
       const weightUnit = document.getElementById('pet-weight-unit').value;
       const microchipId = document.getElementById('pet-microchip').value.trim();
       const avatar = document.getElementById('pet-avatar').value;
+      const photoData = document.getElementById('pet-photo-data').value || '';
       const rawAllergies = document.getElementById('pet-allergies-input').value;
       const parsedAllergies = rawAllergies.split(',').map(s => s.trim()).filter(Boolean);
       const allergies = parsedAllergies.length > 0 ? parsedAllergies : ['None known'];
+
+      const rawMeds = document.getElementById('pet-meds-input').value;
+      const parsedMeds = rawMeds.split(',').map(s => s.trim()).filter(Boolean);
+      const careNoteText = document.getElementById('pet-care-notes-input').value.trim();
 
       if (!name || !breed || Number.isNaN(weightKg)) return;
       const roundedWeight = Number(weightKg.toFixed(2));
@@ -3173,13 +3150,41 @@
           pet.name = name;
           pet.species = species;
           pet.breed = breed;
+          pet.sexStatus = sexStatus;
           pet.dob = dob;
           pet.age = Number.isNaN(age) ? pet.age : Number(age.toFixed(1));
           pet.weightKg = roundedWeight;
           pet.weightUnit = weightUnit;
           pet.microchipId = microchipId;
           pet.avatar = avatar;
+          pet.photoData = photoData;
           pet.allergies = allergies;
+
+          if (parsedMeds.length > 0) {
+            pet.prescriptions = parsedMeds.map((medStr, idx) => ({
+              id: (pet.prescriptions && pet.prescriptions[idx] && pet.prescriptions[idx].id) || `rx-${Date.now()}-${idx}`,
+              name: medStr,
+              dosage: '',
+              schedule: 'As noted in profile',
+              startDate: '',
+              endDate: '',
+              notes: ''
+            }));
+          }
+
+          if (careNoteText) {
+            pet.vetNotes = pet.vetNotes || [];
+            if (!pet.vetNotes[0] || pet.vetNotes[0].summary !== careNoteText) {
+              pet.vetNotes.unshift({
+                id: `note-${Date.now()}`,
+                date: daysFromNowISO(0),
+                reason: 'Profile Care Note',
+                clinic: '',
+                summary: careNoteText
+              });
+            }
+          }
+
           if (changedWeight) {
             pet.weightHistory = pet.weightHistory || [];
             pet.weightHistory.push({ date: daysFromNowISO(0), weightKg: roundedWeight });
@@ -3187,21 +3192,41 @@
           showToast(`Updated ${name}’s profile`);
         }
       } else {
+        const initialPrescriptions = parsedMeds.map((medStr, idx) => ({
+          id: `rx-${Date.now()}-${idx}`,
+          name: medStr,
+          dosage: '',
+          schedule: 'As noted in profile',
+          startDate: '',
+          endDate: '',
+          notes: ''
+        }));
+
+        const initialNotes = careNoteText ? [{
+          id: `note-${Date.now()}`,
+          date: daysFromNowISO(0),
+          reason: 'Profile Care Note',
+          clinic: '',
+          summary: careNoteText
+        }] : [];
+
         const newPet = {
           id: `pet-${Date.now()}`,
           name,
           species,
           breed,
+          sexStatus,
           dob,
           age: Number.isNaN(age) ? 1.0 : Number(age.toFixed(1)),
           weightKg: roundedWeight,
           weightUnit,
           microchipId,
           avatar,
+          photoData,
           allergies,
           vaccines: [],
-          prescriptions: [],
-          vetNotes: [],
+          prescriptions: initialPrescriptions,
+          vetNotes: initialNotes,
           weightHistory: [{ date: daysFromNowISO(0), weightKg: roundedWeight }],
           logs: [
             {
